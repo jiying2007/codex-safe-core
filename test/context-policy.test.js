@@ -240,3 +240,52 @@ test('binary marker text inside source hunks cannot suppress source evidence',()
  assert.deepEqual(context.binaryFiles,[]);
  assert.match(context.text,/\+GIT binary patch/);
 });
+
+test('real Git text-forced binary renames and copies remain metadata-only at both consumer boundaries',t=>{
+ const {execFileSync}=require('node:child_process');
+ const os=require('node:os');
+ for(const operation of ['rename','copy']){
+   const root=fs.mkdtempSync(path.join(os.tmpdir(),'safe-binary-endpoint-'));
+   try{
+     const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'});
+     git('init','-q');git('config','user.name','fixture');
+     git('config','user.email','fixture@example.invalid');
+     git('config','core.autocrlf','false');git('config','core.quotePath','true');
+     fs.mkdirSync(path.join(root,'firmware','旧 b'),{recursive:true});
+     fs.mkdirSync(path.join(root,'src'));
+     const before='firmware/旧 b/image.BIN',after='firmware/'+operation+'.txt',source='src/main.c';
+     fs.writeFileSync(path.join(root,'.gitattributes'),'* diff\n');
+     const prefix='\0\n'+Array.from({length:300},(_,i)=>'padding '+String(i).padStart(4,'0')+'\n').join('');
+     fs.writeFileSync(path.join(root,before),prefix+'PRIVATE_BINARY_FIXTURE_BEFORE\n');
+     fs.writeFileSync(path.join(root,source),'int main(void) { return 0; }\n');
+     git('add','.');git('commit','-qm','base');
+     if(operation==='rename')git('mv',before,after);
+     fs.writeFileSync(path.join(root,after),prefix+'PRIVATE_BINARY_FIXTURE_AFTER\n');
+     fs.writeFileSync(path.join(root,source),'int main(void) { return 1; }\n');
+     git('add','.');
+     const diff=git('diff','--cached','-M','-C','--find-copies-harder','--no-ext-diff','--no-textconv');
+     assert.match(diff,new RegExp('^'+operation+' from ','m'));
+     assert.match(diff,/PRIVATE_BINARY_FIXTURE_BEFORE/);
+     assert.match(diff,/PRIVATE_BINARY_FIXTURE_AFTER/);
+     assert.deepEqual(core.splitUnifiedDiff(diff).map(({path,kind})=>({path,kind})),[
+       {path:after,kind:'binary'},{path:source,kind:'source'}
+     ]);
+     const context=core.buildSemanticContext({files:[after,source],diff,maxBytes:4096});
+     assert.deepEqual(context.binaryFiles,[after]);assert.deepEqual(context.sourceFiles,[source]);
+     assert.doesNotMatch(context.text,/PRIVATE_BINARY_FIXTURE_/);
+     assert.match(context.text,/\+int main\(void\) \{ return 1; \}/);
+     const review=core.buildReviewEvidenceChunks({diff,maxBytes:4096});
+     assert.equal(review.complete,true);assert.deepEqual(review.excluded,[{path:after,kind:'binary'}]);
+     assert.doesNotMatch(review.chunks.map(chunk=>chunk.text).join('\n'),/PRIVATE_BINARY_FIXTURE_/);
+     assert.match(review.chunks.map(chunk=>chunk.text).join('\n'),/\+int main/);
+   }finally{fs.rmSync(root,{recursive:true,force:true});}
+ }
+});
+test('extended Git headers resolve ambiguous rename endpoints without classifying source hunk text',()=>{
+ const diff=['diff --git a/old b/image.bin b/new b/image.txt',
+   'similarity index 100%','rename from old b/image.bin','rename to new b/image.txt'].join('\n');
+ assert.deepEqual(core.splitUnifiedDiff(diff).map(({path,kind})=>({path,kind})),[{path:'new b/image.txt',kind:'binary'}]);
+ const text=['diff --git a/old.c b/new.c','rename from old.c','rename to new.c',
+   '--- a/old.c','+++ b/new.c','@@ -1 +1 @@','-rename from image.bin','+copy from image.bin'].join('\n');
+ assert.deepEqual(core.splitUnifiedDiff(text).map(({path,kind})=>({path,kind})),[{path:'new.c',kind:'source'}]);
+});
