@@ -96,13 +96,36 @@ function splitUnifiedDiff(diff){
    const block=text.slice(starts[i],starts[i+1]??text.length),header=block.split('\n',1)[0],paths=parseGitDiffHeaderPaths(header);
    const metadata=block.split(/^@@ /m,1)[0];
    let file=paths?.new||'<unknown>';
+   // A rename/copy can turn a known binary suffix into an ordinary text
+   // suffix. Git attributes may force textual hunks even for binary bytes.
+   // Preserve binary classification from either endpoint, including the
+   // explicit extended headers when a space-containing diff header is ambiguous.
+   const endpoints=[paths?.old,paths?.new].filter(Boolean);
+   let oldFile=paths?.old;
    try{
+     for(const match of metadata.matchAll(/^(?:rename|copy) (from|to) (.+)$/gm)){
+       const name=decodeGitQuotedPath(match[2]);
+       if(!name)throw new Error('Empty Git extended path.');
+       endpoints.push(name);
+       if(match[1]==='from')oldFile=name;
+       else file=name;
+     }
+     const minus=metadata.match(/^--- (.*)$/m);
+     if(minus){
+       const name=parseGitFileHeaderPath(minus[0],'--- ');
+       if(name!=='/dev/null'){oldFile=name;endpoints.push(name);}
+     }
      const plus=metadata.match(/^\+\+\+ (.*)$/m);
-     if(plus){const name=parseGitFileHeaderPath(plus[0],'+++ ');file=name==='/dev/null'?(paths?.old||'<deleted>'):name;}
+     if(plus){
+       const name=parseGitFileHeaderPath(plus[0],'+++ ');
+       file=name==='/dev/null'?(oldFile||'<deleted>'):name;
+       if(name!=='/dev/null')endpoints.push(name);
+     }
    }catch{file='<unknown>';}
-   // Git's binary metadata is authoritative even without a known extension.
-   // Scan only metadata so text in a source hunk cannot change its classification.
-   const binary=/^(?:GIT binary patch|Binary files .+ and .+ differ)$/m.test(metadata);
+   // Binary metadata is authoritative even without a known extension.
+   // Only inspect headers, never reinterpret source hunk text as metadata.
+   const binary=/^(?:GIT binary patch|Binary files .+ and .+ differ)$/m.test(metadata)||
+     endpoints.some(name=>classifyPath(name)==='binary');
    blocks.push({path:file,text:block,kind:binary?'binary':classifyPath(file)});
  }
  return blocks;
