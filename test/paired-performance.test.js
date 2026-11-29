@@ -6,7 +6,9 @@ const os=require('node:os');
 const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {selectBaseline,describeSource,collectPairedSamples,sampleProcess,buildPairReport,verifyPairReport}=require('../scripts/paired-performance-snapshot');
-const identities={baseline:{sha:'a'.repeat(40),version:'4.18.4',repository:'jiying2007/codex-safe-core',tag:'v4.18.4',immutable:true,releaseAttestationVerified:true,ancestorVerified:true},candidate:{sha:'b'.repeat(40),version:'4.18.5'}};
+const identities={baseline:{sha:'a'.repeat(40),version:'4.18.4',repository:'jiying2007/codex-safe-core',tag:'v4.18.4',immutable:true,releaseAttestationVerified:true,ancestorVerified:true,runtimeDigest:'1'.repeat(64)},candidate:{sha:'b'.repeat(40),version:'4.18.5',runtimeDigest:'2'.repeat(64)}};
+const releaseRuntime=tag=>({coreVersion:tag.slice(1),runtimeDigest:tag==='v4.18.4'?identities.baseline.runtimeDigest:identities.candidate.runtimeDigest});
+const select=(records,candidate,resolve,ancestor)=>selectBaseline(records,candidate,resolve,ancestor,identities.candidate.runtimeDigest,releaseRuntime);
 const execution={harnessSha256:'c'.repeat(64),orchestratorSha256:'d'.repeat(64)};
 const measurement={elapsedMs:100,rssGrowthBytes:1000,evidenceChunks:8,evidenceInputBytes:4194330,contextInputBytes:4194330,impactNodes:32,impactBytes:39340,estimatedTokens:497856,risk:2,plannedBytes:1046730,phaseTimingsMs:{impactGraph:20}};
 const release=(tag,sha,date,extra={})=>({tag_name:tag,sha,published_at:date,immutable:true,draft:false,prerelease:false,html_url:`https://github.com/jiying2007/codex-safe-core/releases/tag/${tag}`,...extra});
@@ -14,12 +16,12 @@ const release=(tag,sha,date,extra={})=>({tag_name:tag,sha,published_at:date,immu
 test('baseline resolves the newest distinct final immutable release, never an arbitrary branch',()=>{
   const records=[release('v4.18.4',identities.baseline.sha,'2026-11-13'),release('v4.18.5',identities.candidate.sha,'2026-11-14'),release('codex-safe-performance-v4.18.5','c'.repeat(40),'2026-11-15')];
   const resolve=tag=>records.find(r=>r.tag_name===tag).sha;
-  assert.deepEqual(selectBaseline(records,identities.candidate.sha,resolve,()=>true),{repository:'jiying2007/codex-safe-core',tag:'v4.18.4',sha:identities.baseline.sha,immutable:true});
-  assert.throws(()=>selectBaseline(records.map(r=>({...r,immutable:false})),identities.candidate.sha,resolve,()=>true),/not immutable/);
-  assert.throws(()=>selectBaseline(records.map(r=>({...r,html_url:r.html_url.replace('jiying2007','other')})),identities.candidate.sha,resolve,()=>true),/repository mismatch/);
-  assert.throws(()=>selectBaseline(records,'main',resolve,()=>true),/exact/);
-  assert.throws(()=>selectBaseline([],identities.candidate.sha,resolve,()=>true),/no distinct/);
-  assert.throws(()=>selectBaseline(records,identities.candidate.sha,()=> 'branch',()=>true),/exact/);
+  assert.deepEqual(select(records,identities.candidate.sha,resolve,()=>true),{repository:'jiying2007/codex-safe-core',tag:'v4.18.4',sha:identities.baseline.sha,immutable:true,runtimeDigest:identities.baseline.runtimeDigest});
+  assert.throws(()=>select(records.map(r=>({...r,immutable:false})),identities.candidate.sha,resolve,()=>true),/not immutable/);
+  assert.throws(()=>select(records.map(r=>({...r,html_url:r.html_url.replace('jiying2007','other')})),identities.candidate.sha,resolve,()=>true),/repository mismatch/);
+  assert.throws(()=>select(records,'main',resolve,()=>true),/exact/);
+  assert.throws(()=>select([],identities.candidate.sha,resolve,()=>true),/no distinct/);
+  assert.throws(()=>select(records,identities.candidate.sha,()=> 'branch',()=>true),/exact/);
 });
 
 test('the two sources alternate within each pair and retain all raw observations',()=>{
@@ -33,8 +35,23 @@ test('the two sources alternate within each pair and retain all raw observations
 
 test('a newer release outside candidate ancestry does not hide the newest eligible baseline',()=>{
   const records=[release('v4.18.6','e'.repeat(40),'2026-11-15'),release('v4.18.4',identities.baseline.sha,'2026-11-13')];
-  const result=selectBaseline(records,identities.candidate.sha,tag=>records.find(r=>r.tag_name===tag).sha,sha=>sha===identities.baseline.sha);
+  const result=select(records,identities.candidate.sha,tag=>records.find(r=>r.tag_name===tag).sha,sha=>sha===identities.baseline.sha);
   assert.equal(result.sha,identities.baseline.sha);
+});
+
+test('a governance-only candidate skips an immutable release with identical runtime digest',()=>{
+  const records=[
+    release('v4.18.5','e'.repeat(40),'2026-11-15'),
+    release('v4.18.4',identities.baseline.sha,'2026-11-13')
+  ];
+  const seen=[];
+  const resolve=tag=>records.find(r=>r.tag_name===tag).sha;
+  const baseline=selectBaseline(records,identities.candidate.sha,resolve,()=>true,identities.candidate.runtimeDigest,tag=>{seen.push(tag);return releaseRuntime(tag);});
+  assert.deepEqual(seen,['v4.18.5','v4.18.4']);
+  assert.equal(baseline.sha,identities.baseline.sha);
+  assert.equal(baseline.runtimeDigest,identities.baseline.runtimeDigest);
+  assert.throws(()=>selectBaseline(records.slice(0,1),identities.candidate.sha,resolve,()=>true,identities.candidate.runtimeDigest,releaseRuntime),/no distinct.*runtime baseline/);
+  assert.throws(()=>selectBaseline(records,identities.candidate.sha,resolve,()=>true,identities.candidate.runtimeDigest,()=>({coreVersion:'4.18.5',runtimeDigest:'invalid'})),/runtime identity is invalid/);
 });
 
 test('a failed or malformed child retains the earlier samples without retrying or inventing zero',()=>{
@@ -85,6 +102,11 @@ test('paired qualification rejects forged raw evidence, historical migration and
     value=>{delete value.identities.baseline.releaseAttestationVerified;},
     value=>{value.identities.baseline.repository='other/repo';},
     value=>{value.execution.harnessSha256='unknown';},
+    value=>{value.identities.baseline.runtimeDigest=value.identities.candidate.runtimeDigest;},
+    value=>{delete value.identities.baseline.runtimeDigest;},
+    value=>{for(const side of ['baseline','candidate'])value[side].workload.inputSha256='f'.repeat(64);},
+    value=>{value.candidate.sampling.samples[0].phaseTimingsMs.impactGraph=999;},
+    value=>{value.freshModelEvaluation='passed';},
     value=>{value.candidate.metrics.elapsedMs=1;},
     value=>{value.candidate.sampling.elapsedMs[0]=1;},
     value=>{value.comparison={ok:true,migration:true,reason:'legacy_single_sample_baseline',result:null};}
@@ -92,6 +114,15 @@ test('paired qualification rejects forged raw evidence, historical migration and
   for(const mutate of mutations){const changed=structuredClone(good);mutate(changed);assert.throws(()=>verifyPairReport(changed,identities.candidate.sha));}
   assert.throws(()=>verifyPairReport(good,'e'.repeat(40)),/expected commit/);
   assert.throws(()=>verifyPairReport(good),/expected commit/);
+});
+
+test('paired reports cannot qualify a same-runtime or different-workload comparison',()=>{
+  const samples=collectPairedSamples(()=>({...measurement}));
+  const same=structuredClone(identities);
+  same.baseline.runtimeDigest=same.candidate.runtimeDigest;
+  assert.equal(buildPairReport(samples,same,execution).comparison.reason,'invalid_measurements');
+  const wrong=collectPairedSamples(()=>({...measurement,contextInputBytes:measurement.contextInputBytes-1}));
+  assert.equal(buildPairReport(wrong,identities,execution).comparison.reason,'invalid_measurements');
 });
 
 test('isolated measurement loads the selected runtime with the common harness',t=>{
