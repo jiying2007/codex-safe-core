@@ -312,6 +312,116 @@ function verifyUpstreamAnchorObservations(report, cpp, embedded, binding) {
   return Object.freeze(counts);
 }
 
+// The direct endpoint audit is an observation, not a second benchmark or
+// a license/defect admission mechanism. Keep the original compare result
+// even when a separate byte-verified file alignment is available.
+function verifyDirectEndpointObservations(report,binding) {
+  const label='direct endpoint observations',direct=report.directEndpointObservations||{};
+  requireEqual(direct.schemaVersion,1,label+' schema');
+  requireEqual(direct.method,'git-blob-byte-verified-bounded-lcs-two-tie-breaks',label+' method');
+  requireEqual(direct.maxFileBytes,1048576,label+' byte bound');
+  requireEqual(direct.maxAlignmentCells,12000000,label+' cell bound');
+  requireEqual(direct.maxMiddleLines,16000,label+' line bound');
+  for(const key of ['sourceCodeRedistributed','independentDefectAdjudication','qualificationAuthority','referenceSideDeclared'])
+    requireEqual(direct[key],false,label+' '+key);
+  requireEqual(direct.fileLicenseHeaderInspectionsOnly,true,label+' license scope');
+  const expected=new Map(),restricted=new Map();
+  for(const row of report.records){
+    if(row.compare.status!=='merge_base_mismatch')continue;
+    if(row.rootLicenses.some(license=>license.rootLicense==='BUSL-1.1'))restricted.set(row.id,row);
+    else for(const anchor of row.anchors)expected.set(row.id+':'+anchor.index,{row,anchor});
+  }
+  if(!Array.isArray(direct.records)||direct.records.length!==expected.size||
+     !Array.isArray(direct.restricted)||direct.restricted.length!==restricted.size)
+    throw new Error(label+' reference inventory mismatch');
+  const counts={comparedFiles:direct.records.length,blobHashesVerified:0,
+    overlapBothAlignments:0,noOverlapBothAlignments:0,tieSensitiveOverlap:0,
+    unavailableComparisons:0,licenseDeferredReferences:0};
+  const seen=new Set();
+  const integer=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+  for(const row of direct.restricted){
+    const original=restricted.get(row.id);
+    if(!original||seen.has(row.id))throw new Error(label+' unexpected restricted case');
+    seen.add(row.id);
+    for(const k of ['repo','base','head'])requireEqual(row[k],original[k],label+' restricted '+k);
+    requireEqual(row.rootLicense,'BUSL-1.1',label+' restricted license');
+    requireEqual(row.status,'license_review_required',label+' restricted status');
+    requireEqual(row.sourceAcquired,false,label+' restricted acquisition');
+    if(!Array.isArray(row.referenceIndexes)||JSON.stringify(row.referenceIndexes)!==JSON.stringify(original.anchors.map(a=>a.index)))
+      throw new Error(label+' restricted reference inventory mismatch');
+    if(row.endpoints||row.alignment)throw new Error(label+' restricted case cannot contain acquired source evidence');
+    counts.licenseDeferredReferences+=row.referenceIndexes.length;
+  }
+  for(const entry of direct.records){
+    const key=entry.id+':'+entry.referenceIndex,source=expected.get(key);
+    if(!source||seen.has(key))throw new Error(label+' unexpected or duplicate reference');
+    seen.add(key);
+    for(const k of ['repo','base','head'])requireEqual(entry[k],source.row[k],label+' '+k);
+    for(const k of ['file','line','endLine'])requireEqual(entry[k],source.anchor[k],label+' reference '+k);
+    if(entry.status==='acquisition_unavailable'){
+      if(entry.endpoints||entry.alignment||!['blob_identity_mismatch','bounded_or_provider_failure'].includes(entry.reason))
+        throw new Error(label+' invalid acquisition failure');
+      counts.unavailableComparisons++;continue;
+    }
+    if(!Array.isArray(entry.endpoints)||entry.endpoints.length!==2)throw new Error(label+' file endpoints missing');
+    for(let i=0;i<2;i++){
+      const endpoint=entry.endpoints[i];
+      requireEqual(endpoint.ref,i?entry.head:entry.base,label+' endpoint ref');
+      requireSha(endpoint.blobSha,label+' endpoint blob');
+      requireEqual(endpoint.gitBlobHashVerified,true,label+' blob byte verification');
+      requireEqual(endpoint.headerLinesInspected,80,label+' header observation scope');
+      if(!['MIT','Apache-2.0','BSD-family','BSD-3-Clause'].includes(endpoint.licenseHeader)||
+         !integer(endpoint.bytes,0,direct.maxFileBytes)||!integer(endpoint.lineCount,0,endpoint.bytes))
+        throw new Error(label+' invalid endpoint observation');
+      counts.blobHashesVerified++;
+    }
+    const [old,head]=entry.endpoints;
+    const a=entry.alignment||{};
+    requireEqual(a.status,entry.status,label+' alignment status');
+    for(const k of ['commonPrefix','commonSuffix','oldMiddleLines','newMiddleLines','cells'])
+      if(!integer(a[k]))throw new Error(label+' invalid alignment dimensions');
+    requireEqual(a.commonPrefix+a.commonSuffix+a.oldMiddleLines,old.lineCount,label+' old line accounting');
+    requireEqual(a.commonPrefix+a.commonSuffix+a.newMiddleLines,head.lineCount,label+' new line accounting');
+    requireEqual(a.cells,(a.oldMiddleLines+1)*(a.newMiddleLines+1),label+' cell accounting');
+    if(entry.status==='alignment_bound_exceeded'){
+      if(a.alignments||!(a.cells>direct.maxAlignmentCells||a.oldMiddleLines>direct.maxMiddleLines||a.newMiddleLines>direct.maxMiddleLines))
+        throw new Error(label+' invalid bound exclusion');
+      counts.unavailableComparisons++;continue;
+    }
+    if(a.cells>direct.maxAlignmentCells||a.oldMiddleLines>direct.maxMiddleLines||a.newMiddleLines>direct.maxMiddleLines||
+       !Array.isArray(a.alignments)||a.alignments.length!==2)throw new Error(label+' invalid bounded alignments');
+    const hits=[];
+    for(let i=0;i<2;i++){
+      const alignment=a.alignments[i];
+      requireEqual(alignment.tieBreak,i?'insert-first':'delete-first',label+' tie-break order');
+      if(!integer(alignment.deletions,0,a.oldMiddleLines)||!integer(alignment.additions,0,a.newMiddleLines))
+        throw new Error(label+' invalid edit counts');
+      requireEqual(a.oldMiddleLines-alignment.deletions,a.newMiddleLines-alignment.additions,label+' matching line accounting');
+      if(i){
+        requireEqual(alignment.additions,a.alignments[0].additions,label+' LCS additions');
+        requireEqual(alignment.deletions,a.alignments[0].deletions,label+' LCS deletions');
+      }
+      for(const [lines,total,limit] of [[alignment.oldOverlap,a.oldMiddleLines,alignment.deletions],
+          [alignment.newOverlap,a.newMiddleLines,alignment.additions]]){
+        if(!Array.isArray(lines)||lines.length>limit||lines.some((n,j)=>
+           !integer(n,Math.max(entry.line,a.commonPrefix+1),Math.min(entry.endLine,a.commonPrefix+total))||
+           (j>0&&n<=lines[j-1])))throw new Error(label+' invalid overlap coordinates');
+      }
+      hits.push(alignment.oldOverlap.length+alignment.newOverlap.length>0);
+    }
+    const status=hits.every(Boolean)?'overlap_both_alignments':hits.some(Boolean)?'tie_sensitive_overlap':'no_overlap_both_alignments';
+    requireEqual(entry.status,status,label+' overlap verdict');
+    if(status==='overlap_both_alignments')counts.overlapBothAlignments++;
+    else if(status==='tie_sensitive_overlap')counts.tieSensitiveOverlap++;
+    else counts.noOverlapBothAlignments++;
+  }
+  for(const [k,v] of Object.entries(counts)){
+    requireEqual(direct.summary?.[k],v,label+' summary '+k);
+    requireEqual(binding.directEndpointSummary?.[k],v,label+' ledger summary '+k);
+  }
+  return Object.freeze(counts);
+}
+
 function verifyExternalReviewBenchmarks(root = path.resolve(__dirname, '..')) {
   const review = readJson(root, 'quality/reviewbench-public-test-development-v1.json');
   const cpp = readJson(root, 'quality/cloudae-cpp-development-v1.json');
@@ -337,6 +447,7 @@ function verifyExternalReviewBenchmarks(root = path.resolve(__dirname, '..')) {
   requireSha(cpp.sourceLicenseBlobSha, 'CloudAEye license blob');
   validateLedgerBinding(ledger, review, cpp, embedded);
   const upstreamAnchorObservations=verifyUpstreamAnchorObservations(upstream,cpp,embedded,ledger.upstreamAnchorObservations||{});
+  const directEndpointObservations=verifyDirectEndpointObservations(upstream,ledger.upstreamAnchorObservations||{});
   const aacrSource = ledger.sources.find(source => source.id === 'alibaba-aacr-bench-2026');
   const aacrPositive = aacrSource.assets.find(asset => asset.path === 'dataset/v1/positive_samples.json');
   const aacrNegative = aacrSource.assets.find(asset => asset.path === 'dataset/v1/negative_samples.json');
@@ -522,6 +633,7 @@ function verifyExternalReviewBenchmarks(root = path.resolve(__dirname, '..')) {
       uniqueAacrPrs: partitionOverlap.unionPrs,
       reviewBenchOverlap: aacrInspection.reviewBenchOverlap.overlappingPrs}),
     upstreamAnchorObservations,
+    directEndpointObservations,
     uniquePullRequests: prs.size,
     distinctRepositories: repos.size,
     candidateGroupingUnits: groups.size,

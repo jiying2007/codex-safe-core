@@ -310,6 +310,15 @@
       "noChangedLineOverlap": 2,
       "unverifiedPairReferences": 7,
       "unavailableFileReferences": 0
+    },
+    "directEndpointSummary": {
+      "comparedFiles": 5,
+      "blobHashesVerified": 10,
+      "overlapBothAlignments": 4,
+      "noOverlapBothAlignments": 1,
+      "tieSensitiveOverlap": 0,
+      "unavailableComparisons": 0,
+      "licenseDeferredReferences": 2
     }
   }
 }

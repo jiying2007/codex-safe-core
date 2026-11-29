@@ -96,6 +96,11 @@ test('external benchmark snapshots are provenance-bound and cannot qualify model
  assert.equal(result.cloudae.rootCauseGroups,6);
  assert.equal(result.cloudae.highRiskRootCauseGroups,5);
  assert.equal(result.embedded.prs,2);
+ assert.deepEqual(result.directEndpointObservations,{
+   comparedFiles:5,blobHashesVerified:10,overlapBothAlignments:4,
+   noOverlapBothAlignments:1,tieSensitiveOverlap:0,unavailableComparisons:0,
+   licenseDeferredReferences:2
+ });
  assert.deepEqual(result.upstreamAnchorObservations,{
    cases:9,exactPairs:3,mergeBaseMismatchCases:6,rootLicenseEndpointsObserved:18,
    selectedReferences:21,changedLineOverlap:12,noChangedLineOverlap:2,
@@ -205,6 +210,14 @@ test('external benchmark source ledger rejects revision, asset and PR identity d
  assert.throws(()=>verifyExternalReviewBenchmarks(overlapRoot),/AACR positive\/negative PR overlap/);
 
  const mutations=[
+   [value=>{value.directEndpointObservations.records[0].endpoints[0].gitBlobHashVerified=false;},/blob byte verification/],
+   [value=>{value.directEndpointObservations.records[0].endpoints[1].ref=value.directEndpointObservations.records[0].base;},/endpoint ref/],
+   [value=>{value.directEndpointObservations.records[0].alignment.cells++;},/cell accounting/],
+   [value=>{value.directEndpointObservations.records[0].alignment.alignments[0].oldOverlap=[100000];},/invalid overlap coordinates/],
+   [value=>{value.directEndpointObservations.restricted[0].sourceAcquired=true;},/restricted acquisition/],
+   [value=>{value.directEndpointObservations.records[1].referenceIndex=999;},/unexpected or duplicate reference/],
+   [value=>{value.directEndpointObservations.summary.overlapBothAlignments++;},/summary overlapBothAlignments/],
+   [value=>{value.directEndpointObservations.qualificationAuthority=true;},/qualificationAuthority/],
    [value=>{value.records[0].rootLicenses[1].ref=value.records[0].base;},/license ref/],
    [value=>{value.records[0].anchors[0].newOverlap.push(100000);},/invalid changed-line overlap/],
    [value=>{value.records.find(r=>r.compare.status==='merge_base_mismatch').anchors[0].status='overlap_observed';},/unverified pair reference/],
