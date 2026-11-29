@@ -96,6 +96,11 @@ test('external benchmark snapshots are provenance-bound and cannot qualify model
  assert.equal(result.cloudae.rootCauseGroups,6);
  assert.equal(result.cloudae.highRiskRootCauseGroups,5);
  assert.equal(result.embedded.prs,2);
+ assert.deepEqual(result.upstreamAnchorObservations,{
+   cases:9,exactPairs:3,mergeBaseMismatchCases:6,rootLicenseEndpointsObserved:18,
+   selectedReferences:21,changedLineOverlap:12,noChangedLineOverlap:2,
+   unverifiedPairReferences:7,unavailableFileReferences:0
+ });
  assert.deepEqual(result.aacr,{
    positiveReferences:196,positiveComments:1506,positiveAssetAcquired:true,
    positiveValidAnchors:1505,positiveInvalidAnchors:1,positiveAiComments:1114,positiveHumanComments:392,
@@ -129,7 +134,8 @@ test('external benchmark source ledger rejects revision, asset and PR identity d
      'quality/external-benchmark-sources.json',
      'quality/reviewbench-public-test-development-v1.json',
      'quality/cloudae-cpp-development-v1.json',
-     'quality/reviewbench-embedded-development.json'
+     'quality/reviewbench-embedded-development.json',
+     'quality/upstream-review-anchor-observations-v1.json'
    ]){
      const destination=path.join(root,relative);
      fs.mkdirSync(path.dirname(destination),{recursive:true});
@@ -197,4 +203,20 @@ test('external benchmark source ledger rejects revision, asset and PR identity d
    .snapshot.negativeReferenceInspection.positiveNegativePrOverlap.intersectionPrs=150;
  fs.writeFileSync(overlapPath,JSON.stringify(overlapLedger));
  assert.throws(()=>verifyExternalReviewBenchmarks(overlapRoot),/AACR positive\/negative PR overlap/);
+
+ const mutations=[
+   [value=>{value.records[0].rootLicenses[1].ref=value.records[0].base;},/license ref/],
+   [value=>{value.records[0].anchors[0].newOverlap.push(100000);},/invalid changed-line overlap/],
+   [value=>{value.records.find(r=>r.compare.status==='merge_base_mismatch').anchors[0].status='overlap_observed';},/unverified pair reference/],
+   [value=>{value.records[0].anchors.pop();},/reference inventory mismatch/],
+   [value=>{value.fileLicensesIndependentlyReviewed=true;},/fileLicensesIndependentlyReviewed/],
+   [value=>{value.records[0].source_code='must not retain raw source';},/Raw source\/review payload is forbidden/],
+   [value=>{value.summary.changedLineOverlap++;},/summary changedLineOverlap/]
+ ];
+ for(const [mutate,reason] of mutations){
+   const root=fixture(),reportPath=path.join(root,'quality/upstream-review-anchor-observations-v1.json');
+   const report=JSON.parse(fs.readFileSync(reportPath,'utf8'));
+   mutate(report);fs.writeFileSync(reportPath,JSON.stringify(report));
+   assert.throws(()=>verifyExternalReviewBenchmarks(root),reason);
+ }
 });

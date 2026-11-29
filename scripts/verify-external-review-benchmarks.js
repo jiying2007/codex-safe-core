@@ -197,12 +197,128 @@ function validateFinding(finding, label, lineKey, endKey) {
     throw new Error('Invalid bounded finding range: ' + label);
   }
 }
+// This metadata-only observation is not a new ground-truth partition. A
+// provider three-dot compare is usable for the recorded pair only when its
+// merge base is the pinned Base. Never infer an old/new label side or a
+// clean negative from the absence of a changed-line overlap.
+function verifyUpstreamAnchorObservations(report, cpp, embedded, binding) {
+  const label = 'upstream anchor observations';
+  requireEqual(report.schemaVersion, 1, label + ' schema');
+  requireEqual(report.kind, 'upstream-review-anchor-observations', label + ' kind');
+  requireEqual(report.partition, 'development', label + ' partition');
+  for (const key of ['sourceCodeRedistributed','fileLicensesIndependentlyReviewed',
+    'rootCauseIndependentlyAdjudicated','holdout','freshModelExecution','qualificationAuthority'])
+    requireEqual(report[key], false, label + ' ' + key);
+  rejectRawPayload(report,label);
+  const expected = new Map();
+  for (const [source,snapshot] of [['cpp',cpp],['embedded',embedded]]) {
+    for (const record of snapshot.records) {
+      const indexes = record.findings.flatMap((finding,index) =>
+        (source==='cpp' ? ['high','critical'].includes(finding.severity) :
+          finding.tp_fp==='tp' && finding.scope==='introduced-by-pr') ? [index] : []);
+      if (source==='cpp' && !indexes.length) continue;
+      const id=record.id||record.pr_key;
+      expected.set(source+':'+id,{record,indexes});
+    }
+  }
+  if(!Array.isArray(report.records))throw new Error(label+' records missing');
+  requireEqual(report.records.length, expected.size, label+' case count');
+  const counts={cases:report.records.length,exactPairs:0,mergeBaseMismatchCases:0,
+    rootLicenseEndpointsObserved:0,selectedReferences:0,changedLineOverlap:0,
+    noChangedLineOverlap:0,unverifiedPairReferences:0,unavailableFileReferences:0};
+  const seen=new Set();
+  for(const row of report.records){
+    const key=row.source+':'+row.id,source=expected.get(key);
+    if(!source||seen.has(key))throw new Error(label+' unexpected or duplicated case');
+    seen.add(key);
+    const {record,indexes}=source;
+    for(const name of ['repo','base','head'])requireEqual(row[name],record.pr[name],label+' '+key+' '+name);
+    requireSha(row.base,label+' Base');requireSha(row.head,label+' Head');
+    if(!Array.isArray(row.rootLicenses)||row.rootLicenses.length!==2)throw new Error(label+' root license endpoints missing');
+    for(let i=0;i<2;i++){
+      const license=row.rootLicenses[i];
+      requireEqual(license.ref,i?row.head:row.base,label+' license ref');
+      requirePath(license.path,label+' license path');
+      if(license.status==='observed'){
+        requireSha(license.blobSha,label+' license blob');
+        if(!['MIT','Apache-2.0','BSD-family','GPL-family','BUSL-1.1','unclassified'].includes(license.rootLicense))throw new Error(label+' unrecognized root license observation');
+        counts.rootLicenseEndpointsObserved++;
+      }else if(license.status!=='unavailable'||!['not_found','provider_error'].includes(license.reason)){
+        throw new Error(label+' invalid root license observation');
+      }
+    }
+    const compare=row.compare||{};
+    const exact=compare.status==='exact_pair';
+    if(exact){
+      requireEqual(compare.observedBase,row.base,label+' observed Base');
+      requireEqual(compare.mergeBase,row.base,label+' merge base');
+      requireEqual(compare.observedHead,row.head,label+' observed Head');
+      requireEqual(compare.providerStatus,'ahead',label+' compare status');
+      if(!Number.isSafeInteger(compare.totalCommits)||compare.totalCommits<1||
+         !Number.isSafeInteger(compare.returnedFiles)||compare.returnedFiles<1)throw new Error(label+' invalid exact compare counts');
+      counts.exactPairs++;
+    }else if(compare.status==='merge_base_mismatch'){
+      requireSha(compare.mergeBase,label+' observed merge base');
+      if(compare.mergeBase===row.base)throw new Error(label+' false merge-base mismatch');
+      counts.mergeBaseMismatchCases++;
+    }else if(!['identity_unverified','unavailable'].includes(compare.status)){
+      throw new Error(label+' invalid compare observation');
+    }
+    if(!Array.isArray(row.anchors)||row.anchors.length!==indexes.length)throw new Error(label+' reference inventory mismatch');
+    const references=new Set();
+    for(const anchor of row.anchors){
+      if(!indexes.includes(anchor.index)||references.has(anchor.index))throw new Error(label+' unexpected or duplicate reference');
+      references.add(anchor.index);
+      const f=record.findings[anchor.index];
+      requireEqual(anchor.file,f.file||f.path,label+' reference path');
+      requireEqual(anchor.line,f.line??f.start_line,label+' reference start');
+      requireEqual(anchor.endLine,f.endLine??f.end_line,label+' reference end');
+      requireEqual(anchor.severity,f.severity,label+' reference severity');
+      validateFinding(anchor,label,'line','endLine');
+      const overlaps=[anchor.oldOverlap,anchor.newOverlap];
+      for(const lines of overlaps){
+        if(!Array.isArray(lines)||lines.some((n,i)=>!Number.isSafeInteger(n)||n<anchor.line||n>anchor.endLine||(i>0&&n<=lines[i-1])))throw new Error(label+' invalid changed-line overlap');
+      }
+      const observed=overlaps.some(lines=>lines.length>0);
+      counts.selectedReferences++;
+      if(!exact){
+        requireEqual(anchor.status,compare.status==='unavailable'?'compare_unavailable':'unverified_pair',label+' unverified pair reference');
+        if(observed||anchor.observedFile)throw new Error(label+' unverified pair cannot claim changed-line evidence');
+        if(anchor.status==='unverified_pair')counts.unverifiedPairReferences++;
+        else counts.unavailableFileReferences++;
+        continue;
+      }
+      if(['overlap_observed','no_changed_line_overlap'].includes(anchor.status)){
+        requireEqual(anchor.status,observed?'overlap_observed':'no_changed_line_overlap',label+' overlap verdict');
+        const file=anchor.observedFile;
+        if(!file||!(file.path===anchor.file||file.previousPath===anchor.file))throw new Error(label+' observed file identity mismatch');
+        requireSha(file.headBlobSha,label+' observed file blob');
+        if(!Number.isSafeInteger(file.additions)||!Number.isSafeInteger(file.deletions)||
+           file.additions<anchor.newOverlap.length||file.deletions<anchor.oldOverlap.length)throw new Error(label+' observed file counts invalid');
+        if(observed)counts.changedLineOverlap++;else counts.noChangedLineOverlap++;
+      }else if(['incomplete_file_evidence','file_not_returned'].includes(anchor.status)){
+        if(observed||anchor.observedFile)throw new Error(label+' unavailable file cannot claim changed-line evidence');
+        counts.unavailableFileReferences++;
+      }else throw new Error(label+' unsupported anchor status');
+    }
+  }
+  requireEqual(binding.path,'quality/upstream-review-anchor-observations-v1.json',label+' ledger path');
+  requireEqual(binding.partition,'development',label+' ledger partition');
+  requireEqual(binding.qualificationAuthority,false,label+' ledger qualification');
+  for(const [key,value] of Object.entries(counts)){
+    requireEqual(report.summary?.[key],value,label+' summary '+key);
+    requireEqual(binding.summary?.[key],value,label+' ledger summary '+key);
+  }
+  return Object.freeze(counts);
+}
+
 function verifyExternalReviewBenchmarks(root = path.resolve(__dirname, '..')) {
   const review = readJson(root, 'quality/reviewbench-public-test-development-v1.json');
   const cpp = readJson(root, 'quality/cloudae-cpp-development-v1.json');
   const embedded = readJson(root, 'quality/reviewbench-embedded-development.json');
   const ledger = readJson(root, 'quality/external-benchmark-sources.json');
   const pkg = readJson(root, 'package.json');
+  const upstream = readJson(root, 'quality/upstream-review-anchor-observations-v1.json');
 
   validateSource(review, 'ReviewBench');
   validateSource(cpp, 'CloudAEye C/C++');
@@ -220,6 +336,7 @@ function verifyExternalReviewBenchmarks(root = path.resolve(__dirname, '..')) {
   requireSha(cpp.sourceBlobSha, 'CloudAEye corpus blob');
   requireSha(cpp.sourceLicenseBlobSha, 'CloudAEye license blob');
   validateLedgerBinding(ledger, review, cpp, embedded);
+  const upstreamAnchorObservations=verifyUpstreamAnchorObservations(upstream,cpp,embedded,ledger.upstreamAnchorObservations||{});
   const aacrSource = ledger.sources.find(source => source.id === 'alibaba-aacr-bench-2026');
   const aacrPositive = aacrSource.assets.find(asset => asset.path === 'dataset/v1/positive_samples.json');
   const aacrNegative = aacrSource.assets.find(asset => asset.path === 'dataset/v1/negative_samples.json');
@@ -244,6 +361,7 @@ function verifyExternalReviewBenchmarks(root = path.resolve(__dirname, '..')) {
   for (const file of [
     'quality/reviewbench-public-test-development-v1.json',
     'quality/cloudae-cpp-development-v1.json',
+    'quality/upstream-review-anchor-observations-v1.json',
     'scripts/verify-external-review-benchmarks.js'
   ]) {
     if (packaged.has(file)) throw new Error('Research-only benchmark asset must not enter the runtime package: ' + file);
@@ -403,6 +521,7 @@ function verifyExternalReviewBenchmarks(root = path.resolve(__dirname, '..')) {
       positiveNegativePrOverlap: partitionOverlap.intersectionPrs,
       uniqueAacrPrs: partitionOverlap.unionPrs,
       reviewBenchOverlap: aacrInspection.reviewBenchOverlap.overlappingPrs}),
+    upstreamAnchorObservations,
     uniquePullRequests: prs.size,
     distinctRepositories: repos.size,
     candidateGroupingUnits: groups.size,

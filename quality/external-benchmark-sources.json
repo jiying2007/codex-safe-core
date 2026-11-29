@@ -295,5 +295,21 @@
     "independentRootCauseAdjudication": false,
     "freshModelExecution": false,
     "competitionQualified": false
+  },
+  "upstreamAnchorObservations": {
+    "path": "quality/upstream-review-anchor-observations-v1.json",
+    "partition": "development",
+    "qualificationAuthority": false,
+    "summary": {
+      "cases": 9,
+      "exactPairs": 3,
+      "mergeBaseMismatchCases": 6,
+      "rootLicenseEndpointsObserved": 18,
+      "selectedReferences": 21,
+      "changedLineOverlap": 12,
+      "noChangedLineOverlap": 2,
+      "unverifiedPairReferences": 7,
+      "unavailableFileReferences": 0
+    }
   }
 }
