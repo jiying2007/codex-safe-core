@@ -36,3 +36,5 @@ as well as its existing manual/weekly triggers. No new scheduled job or model
 invocation is introduced. CI regression tests exercise source selection,
 measurement failure, real subprocess loading, clean-source identity and the
 unchanged absolute/relative budgets.
+
+Parser and performance-harness changes now run two read-only, same-runner paired comparisons inside the existing PR CI Gate: the latest distinct immutable released runtime and its previous distinct predecessor. Each comparison verifies the exact candidate checkout and released digest asset, preserves seven pairs before the gate, and must meet the existing budgets. This prevents an already-regressed latest release from becoming the only denominator. Unrelated PRs retain their existing diagnostic samples; main Performance Trend remains the only publisher of immutable performance evidence.

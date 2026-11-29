@@ -2,7 +2,9 @@
 
 const GENERATED_PATTERNS=[/package-lock\.json$/i,/pnpm-lock\.yaml$/i,/yarn\.lock$/i,/\.min\.(js|css)$/i,/^dist\//i,/^build\//i,/^vendor\//i];
 const BINARY_EXTENSIONS=new Set(['.png','.jpg','.jpeg','.gif','.webp','.ico','.pdf','.zip','.gz','.xz','.7z','.bin','.so','.dll','.exe','.woff','.woff2']);
-function classifyPath(filePath){const lower=String(filePath||'').toLowerCase(),dot=lower.lastIndexOf('.'),ext=dot>=0?lower.slice(dot):'';if(BINARY_EXTENSIONS.has(ext))return'binary';if(GENERATED_PATTERNS.some(pattern=>pattern.test(lower)))return'generated';return'source';}
+function hasBinaryExtension(lower){const dot=lower.lastIndexOf('.');return dot>=0&&BINARY_EXTENSIONS.has(lower.slice(dot));}
+function isBinaryPath(filePath){return Boolean(filePath)&&hasBinaryExtension(String(filePath).toLowerCase());}
+function classifyPath(filePath){const lower=String(filePath||'').toLowerCase();if(hasBinaryExtension(lower))return'binary';if(GENERATED_PATTERNS.some(pattern=>pattern.test(lower)))return'generated';return'source';}
 function clampBudget(value,fallback=512*1024){const number=Number(value);return Number.isFinite(number)?Math.max(4096,Math.min(8*1024*1024,Math.floor(number))):fallback;}
 function decodeGitQuotedPath(value){
  const text=String(value??'');
@@ -62,13 +64,19 @@ function parseGitDiffHeaderPaths(header){
        if(quotedPathEnd(tail)!==tail.length)return null;
        newPath=decodeGitQuotedPath(tail);
      }else{
-       const candidates=[];let from=0,index;
-       while((index=raw.indexOf(' b/',from))>=0){
-         candidates.push({old:raw.slice(0,index),new:raw.slice(index+1)});from=index+1;
+       const first=raw.indexOf(' b/');
+       if(first<0)return null;
+       let selected=first;
+       // Common canonical headers have exactly one separator. For ambiguous
+       // paths keep the same unique equal-endpoint rule without allocations.
+       if(raw.indexOf(' b/',first+1)>=0){
+         let equalCount=0;
+         for(let index=first;index>=0;index=raw.indexOf(' b/',index+1)){
+           if(raw.slice(2,index)===raw.slice(index+3)){selected=index;equalCount++;}
+         }
+         if(equalCount!==1)return null;
        }
-       const equal=candidates.filter(item=>item.old.slice(2)===item.new.slice(2));
-       const selected=equal.length===1?equal[0]:candidates.length===1?candidates[0]:null;
-       if(!selected)return null;oldPath=selected.old;newPath=selected.new;
+       oldPath=raw.slice(0,selected);newPath=raw.slice(selected+1);
      }
    }
    if(!oldPath.startsWith('a/')||!newPath.startsWith('b/')||oldPath.length===2||newPath.length===2)return null;
@@ -81,7 +89,7 @@ function parseGitFileHeaderPath(line,prefix){
  if(raw[0]==='"'){
    const end=quotedPathEnd(raw);if(end<0||(raw.slice(end)&&!raw.slice(end).startsWith('\t')))throw new Error('Invalid Git file header.');
    value=decodeGitQuotedPath(raw.slice(0,end));
- }else value=raw.split('\t',1)[0];
+ }else {const tab=raw.indexOf('\t');value=tab<0?raw:raw.slice(0,tab);}
  if(value==='/dev/null')return value;
  const expected=prefix==='--- '?'a/':'b/';
  if(!value.startsWith(expected))throw new Error('Git file header has an unexpected prefix.');
@@ -91,41 +99,42 @@ function splitUnifiedDiff(diff){
  const text=String(diff||'');if(!text.trim())return[];
  const starts=[],pattern=/^diff --git /gm;let match;while((match=pattern.exec(text)))starts.push(match.index);
  if(!starts.length)return[{path:'<diff>',text,kind:'source'}];
- const blocks=[];
+ const blocks=[],extended=/^(?:rename|copy) (from|to) (.+)$/gm;
  for(let i=0;i<starts.length;i++){
-   const block=text.slice(starts[i],starts[i+1]??text.length),header=block.split('\n',1)[0],paths=parseGitDiffHeaderPaths(header);
-   const metadata=block.split(/^@@ /m,1)[0];
-   let file=paths?.new||'<unknown>';
-   // A rename/copy can turn a known binary suffix into an ordinary text
-   // suffix. Git attributes may force textual hunks even for binary bytes.
-   // Preserve binary classification from either endpoint, including the
-   // explicit extended headers when a space-containing diff header is ambiguous.
-   const endpoints=[paths?.old,paths?.new].filter(Boolean);
-   let oldFile=paths?.old;
+   const block=text.slice(starts[i],starts[i+1]??text.length);
+   const headerEnd=block.indexOf('\n'),header=headerEnd<0?block:block.slice(0,headerEnd);
+   const paths=parseGitDiffHeaderPaths(header),hunkStart=block.search(/^@@ /m);
+   const metadata=hunkStart<0?block:block.slice(0,hunkStart);
+   let oldFile=paths?.old,file=paths?.new||'<unknown>';
+   // Retain all valid binary evidence seen before a malformed header.
+   // Checking a binary extension does not need generated-path regexes.
+   let binary=/^(?:GIT binary patch|Binary files .+ and .+ differ)$/m.test(metadata)||
+     isBinaryPath(oldFile)||(file!==oldFile&&isBinaryPath(file));
    try{
-     for(const match of metadata.matchAll(/^(?:rename|copy) (from|to) (.+)$/gm)){
-       const name=decodeGitQuotedPath(match[2]);
+     extended.lastIndex=0;
+     let entry;
+     while((entry=extended.exec(metadata))!==null){
+       const name=decodeGitQuotedPath(entry[2]);
        if(!name)throw new Error('Empty Git extended path.');
-       endpoints.push(name);
-       if(match[1]==='from')oldFile=name;
+       if(!binary&&name!==oldFile&&name!==file)binary=isBinaryPath(name);
+       if(entry[1]==='from')oldFile=name;
        else file=name;
      }
-     const minus=metadata.match(/^--- (.*)$/m);
+     const minus=/^--- .*$/m.exec(metadata);
      if(minus){
        const name=parseGitFileHeaderPath(minus[0],'--- ');
-       if(name!=='/dev/null'){oldFile=name;endpoints.push(name);}
+       if(name!=='/dev/null'){
+         if(!binary&&name!==oldFile&&name!==file)binary=isBinaryPath(name);
+         oldFile=name;
+       }
      }
-     const plus=metadata.match(/^\+\+\+ (.*)$/m);
+     const plus=/^\+\+\+ .*$/m.exec(metadata);
      if(plus){
        const name=parseGitFileHeaderPath(plus[0],'+++ ');
+       if(name!=='/dev/null'&&!binary&&name!==oldFile&&name!==file)binary=isBinaryPath(name);
        file=name==='/dev/null'?(oldFile||'<deleted>'):name;
-       if(name!=='/dev/null')endpoints.push(name);
      }
    }catch{file='<unknown>';}
-   // Binary metadata is authoritative even without a known extension.
-   // Only inspect headers, never reinterpret source hunk text as metadata.
-   const binary=/^(?:GIT binary patch|Binary files .+ and .+ differ)$/m.test(metadata)||
-     endpoints.some(name=>classifyPath(name)==='binary');
    blocks.push({path:file,text:block,kind:binary?'binary':classifyPath(file)});
  }
  return blocks;

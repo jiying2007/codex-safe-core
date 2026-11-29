@@ -172,5 +172,27 @@ test('mismatched or missing environments are incomparable without a fabricated p
  assert.equal(compareRawSnapshots({...a,metrics:{elapsedMs:6000,rssGrowthBytes:100}},b).reason,'broad_budget');
 });
 
+test('parser-affecting PRs retain both exact-head paired reports before the existing CI Gate',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const ci=fs.readFileSync(path.resolve(__dirname,'../.github/workflows/ci.yml'),'utf8');
+ const start=ci.indexOf('  package-reproducibility:'),end=ci.indexOf('\n  security:',start);
+ const job=ci.slice(start,end);
+ assert.match(job,/contents: read/);
+ assert.match(job,/attestations: read/);
+ assert.doesNotMatch(job,/contents: write|attestations: write|FAMILY_BOT_TOKEN/);
+ assert.match(job,/github\.event\.pull_request\.head\.sha/);
+ assert.match(job,/fetch-depth: 0/);
+ const measure=job.indexOf('name: Measure latest and previous distinct released runtimes');
+ const artifact=job.indexOf('name: Preserve both raw paired reports before qualification');
+ const gate=job.indexOf('name: Require both paired comparisons before CI Gate');
+ assert.ok(measure>0&&artifact>measure&&gate>artifact);
+ assert.match(job.slice(measure,artifact),/for selection in latest previous/);
+ assert.match(job.slice(gate),/verify PR_PERFORMANCE_PAIRED_latest\.json/);
+ assert.match(job.slice(gate),/verify PR_PERFORMANCE_PAIRED_previous\.json/);
+ assert.doesNotMatch(job.slice(gate),/continue-on-error/);
+ const trend=fs.readFileSync(path.resolve(__dirname,'../.github/workflows/performance-trend.yml'),'utf8');
+ assert.match(trend,/- 'context-builder\.js'/);
+});
+
 // Keep paired-run regressions inside the canonical performance test entry.
 require('./paired-performance.test');

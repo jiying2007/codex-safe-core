@@ -135,3 +135,20 @@ test('isolated measurement loads the selected runtime with the common harness',t
   fs.writeFileSync(path.join(root,'quality-platform.js'),`throw new Error('selected runtime failed');`);
   assert.throws(()=>sampleProcess(root),error=>{assert.match(error.message,/selected runtime failed/);assert.match(error.diagnostic.stderr,/selected runtime failed/);assert.equal(error.diagnostic.exitCode,1);return true;});
 });
+
+test('previous distinct runtime selection skips duplicates without changing the latest default',()=>{
+ const records=[
+   release('v4.18.7','7'.repeat(40),'2026-11-17'),
+   release('v4.18.6','6'.repeat(40),'2026-11-16'),
+   release('v4.18.5','5'.repeat(40),'2026-11-15'),
+   release('v4.18.4','4'.repeat(40),'2026-11-14')
+ ];
+ const runtime=tag=>({coreVersion:tag.slice(1),runtimeDigest:(tag==='v4.18.7'?'7':tag==='v4.18.6'||tag==='v4.18.5'?'6':'4').repeat(64)});
+ const resolve=tag=>records.find(item=>item.tag_name===tag).sha;
+ const latest=selectBaseline(records,identities.candidate.sha,resolve,()=>true,'7'.repeat(64),runtime);
+ const previous=selectBaseline(records,identities.candidate.sha,resolve,()=>true,'7'.repeat(64),runtime,1);
+ assert.equal(latest.tag,'v4.18.6');
+ assert.equal(previous.tag,'v4.18.4');
+ assert.throws(()=>selectBaseline(records.slice(0,3),identities.candidate.sha,resolve,()=>true,'7'.repeat(64),runtime,1),/no distinct.*runtime baseline/);
+ assert.throws(()=>selectBaseline(records,identities.candidate.sha,resolve,()=>true,'7'.repeat(64),runtime,2),/latest or previous/);
+});

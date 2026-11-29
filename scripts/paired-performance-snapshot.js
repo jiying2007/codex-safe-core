@@ -17,7 +17,8 @@ const SHA=/^[0-9a-f]{40}$/;
 const DIGEST=/^[0-9a-f]{64}$/;
 function requireValue(ok,message){if(!ok)throw new Error(message);}
 function command(program,args,cwd=ROOT){return execFileSync(program,args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024,timeout:30000,stdio:['ignore','pipe','pipe']}).trim();}
-function selectBaseline(releases,candidateSha,resolveTag,isAncestor,candidateRuntimeDigest,resolveReleaseRuntime){
+function selectBaseline(releases,candidateSha,resolveTag,isAncestor,candidateRuntimeDigest,resolveReleaseRuntime,baselineIndex=0){
+  requireValue(baselineIndex===0||baselineIndex===1,'baseline selection must be latest or previous');
   requireValue(DIGEST.test(candidateRuntimeDigest||''),'candidate runtime digest must be exact');
   requireValue(typeof resolveReleaseRuntime==='function','verified release runtime identity is required');
   requireValue(SHA.test(candidateSha),'candidate SHA must be exact');
@@ -25,6 +26,8 @@ function selectBaseline(releases,candidateSha,resolveTag,isAncestor,candidateRun
   requireValue(typeof isAncestor==='function','baseline ancestry verification is required');
   const formal=releases.filter(r=>r&&!r.draft&&!r.prerelease&&/^v\d+\.\d+\.\d+$/.test(r.tag_name||''))
     .sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at));
+  const seenRuntimeDigests=new Set([candidateRuntimeDigest]);
+  let distinct=0;
   for(const release of formal){
     requireValue(Number.isFinite(Date.parse(release.published_at)),'release date is invalid');
     const sha=resolveTag(release.tag_name);
@@ -36,7 +39,9 @@ function selectBaseline(releases,candidateSha,resolveTag,isAncestor,candidateRun
     requireValue(runtime?.coreVersion===release.tag_name.slice(1)&&DIGEST.test(runtime.runtimeDigest||''),'baseline release runtime identity is invalid');
     // A governance-only main commit is not a new runtime. Comparing it to
     // the latest release of the same runtime conceals the real runtime delta.
-    if(runtime.runtimeDigest===candidateRuntimeDigest)continue;
+    if(seenRuntimeDigests.has(runtime.runtimeDigest))continue;
+    seenRuntimeDigests.add(runtime.runtimeDigest);
+    if(distinct++<baselineIndex)continue;
     return{repository:REPOSITORY,tag:release.tag_name,sha,immutable:true,runtimeDigest:runtime.runtimeDigest};
   }
   throw new Error('no distinct immutable released runtime baseline is available');
@@ -158,7 +163,7 @@ function readReleasedRuntime(tag){
     return{coreVersion:record.coreVersion,runtimeDigest:record.runtimeDigest};
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
 }
-function resolveBaseline(directory,output){
+function resolveBaseline(directory,output,baselineIndex=0){
   const candidateSha=command('git',['rev-parse','HEAD']);
   describeSource(ROOT,candidateSha);
   const candidateRuntimeDigest=computeCoreDigests(ROOT).runtimeDigest;
@@ -171,7 +176,7 @@ function resolveBaseline(directory,output){
     const result=spawnSync('git',['merge-base','--is-ancestor',sha,candidateSha],{cwd:ROOT,encoding:'utf8',timeout:30000,killSignal:'SIGKILL'});
     requireValue(!result.error&&[0,1].includes(result.status),'baseline ancestry lookup failed');
     return result.status===0;
-  },candidateRuntimeDigest,readReleasedRuntime);
+  },candidateRuntimeDigest,readReleasedRuntime,baselineIndex);
   // Selection already verified the immutable release and its digest asset.
   command('git',['merge-base','--is-ancestor',baseline.sha,candidateSha]);
   requireValue(!fs.existsSync(directory),'baseline destination must not already exist');
@@ -198,10 +203,10 @@ function measurePair(directory,identityFile,output){
 }
 function main(){
   const [mode,directoryOrFile,identityFile,output]=process.argv.slice(2);
-  if(mode==='resolve'&&directoryOrFile&&identityFile&&!output)return resolveBaseline(path.resolve(directoryOrFile),identityFile);
+  if(mode==='resolve'&&directoryOrFile&&identityFile&&(!output||output==='latest'||output==='previous'))return resolveBaseline(path.resolve(directoryOrFile),identityFile,output==='previous'?1:0);
   if(mode==='measure'&&directoryOrFile&&identityFile&&output)return measurePair(path.resolve(directoryOrFile),identityFile,output);
   if(mode==='verify'&&directoryOrFile&&identityFile&&!output)return verifyPairReport(JSON.parse(fs.readFileSync(directoryOrFile,'utf8')),identityFile);
-  throw new Error('Usage: paired-performance-snapshot.js resolve BASELINE_DIR IDENTITY_FILE | measure BASELINE_DIR IDENTITY_FILE REPORT | verify REPORT EXPECTED_CANDIDATE_SHA');
+  throw new Error('Usage: paired-performance-snapshot.js resolve BASELINE_DIR IDENTITY_FILE [latest|previous] | measure BASELINE_DIR IDENTITY_FILE REPORT | verify REPORT EXPECTED_CANDIDATE_SHA');
 }
 if(require.main===module){try{main();}catch(error){console.error(error.message);process.exitCode=1;}}
 module.exports={selectBaseline,describeSource,collectPairedSamples,sampleProcess,buildPairReport,verifyPairReport};
