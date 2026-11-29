@@ -1,0 +1,753 @@
+{
+  "schemaVersion": 1,
+  "kind": "upstream-review-anchor-observations",
+  "partition": "development",
+  "observedDate": "2026-11-29",
+  "scope": "All introduced-by-PR true-positive labels in the two pinned embedded ReviewBench PRs; all High/Critical reference labels in the pinned CloudAEye C/C++ snapshot.",
+  "acquisition": "Pinned GitHub root license files at Base and Head and provider three-dot compare. Exact-pair observations require Base=merge-base, exact final Head, complete per-file hunk counts and matching provider additions/deletions. Reference coordinates have no declared old/new side in these projections; overlap is not defect adjudication.",
+  "sourceCodeRedistributed": false,
+  "fileLicensesIndependentlyReviewed": false,
+  "rootCauseIndependentlyAdjudicated": false,
+  "holdout": false,
+  "freshModelExecution": false,
+  "qualificationAuthority": false,
+  "summary": {
+    "cases": 9,
+    "exactPairs": 3,
+    "mergeBaseMismatchCases": 6,
+    "rootLicenseEndpointsObserved": 18,
+    "selectedReferences": 21,
+    "changedLineOverlap": 12,
+    "noChangedLineOverlap": 2,
+    "unverifiedPairReferences": 7,
+    "unavailableFileReferences": 0
+  },
+  "records": [
+    {
+      "source": "embedded",
+      "id": "FreeRTOS_FreeRTOS-Kernel_1379-c926adcf",
+      "repo": "https://github.com/FreeRTOS/FreeRTOS-Kernel",
+      "base": "f1043c49d59944353291654c175852bd17b34f99",
+      "head": "c926adcf6e0be826e3313fc503a92b53a78f8ef8",
+      "rootLicenses": [
+        {
+          "status": "observed",
+          "ref": "f1043c49d59944353291654c175852bd17b34f99",
+          "path": "LICENSE.md",
+          "blobSha": "9cf106272ac3b56b0c4c80218e8fc10a664ca5f4",
+          "rootLicense": "MIT"
+        },
+        {
+          "status": "observed",
+          "ref": "c926adcf6e0be826e3313fc503a92b53a78f8ef8",
+          "path": "LICENSE.md",
+          "blobSha": "9cf106272ac3b56b0c4c80218e8fc10a664ca5f4",
+          "rootLicense": "MIT"
+        }
+      ],
+      "compare": {
+        "status": "exact_pair",
+        "observedBase": "f1043c49d59944353291654c175852bd17b34f99",
+        "mergeBase": "f1043c49d59944353291654c175852bd17b34f99",
+        "observedHead": "c926adcf6e0be826e3313fc503a92b53a78f8ef8",
+        "providerStatus": "ahead",
+        "totalCommits": 1,
+        "returnedFiles": 1
+      },
+      "anchors": [
+        {
+          "index": 0,
+          "file": "tasks.c",
+          "line": 5233,
+          "endLine": 5244,
+          "severity": "high",
+          "status": "overlap_observed",
+          "oldOverlap": [],
+          "newOverlap": [
+            5233,
+            5234,
+            5235,
+            5236,
+            5237,
+            5238,
+            5239,
+            5240,
+            5241,
+            5242
+          ],
+          "observedFile": {
+            "path": "tasks.c",
+            "previousPath": null,
+            "headBlobSha": "5e68c7d265c92f38cf0e0211a5feb49afb825c54",
+            "additions": 32,
+            "deletions": 5
+          }
+        },
+        {
+          "index": 2,
+          "file": "tasks.c",
+          "line": 5497,
+          "endLine": 5509,
+          "severity": "medium",
+          "status": "overlap_observed",
+          "oldOverlap": [],
+          "newOverlap": [
+            5500,
+            5501,
+            5504,
+            5505
+          ],
+          "observedFile": {
+            "path": "tasks.c",
+            "previousPath": null,
+            "headBlobSha": "5e68c7d265c92f38cf0e0211a5feb49afb825c54",
+            "additions": 32,
+            "deletions": 5
+          }
+        },
+        {
+          "index": 3,
+          "file": "tasks.c",
+          "line": 4118,
+          "endLine": 4123,
+          "severity": "low",
+          "status": "no_changed_line_overlap",
+          "oldOverlap": [],
+          "newOverlap": [],
+          "observedFile": {
+            "path": "tasks.c",
+            "previousPath": null,
+            "headBlobSha": "5e68c7d265c92f38cf0e0211a5feb49afb825c54",
+            "additions": 32,
+            "deletions": 5
+          }
+        }
+      ]
+    },
+    {
+      "source": "embedded",
+      "id": "OpenDevicePartnership_embedded-services_793-f63a0246",
+      "repo": "https://github.com/OpenDevicePartnership/embedded-services",
+      "base": "90130bc3d3df2f186323d70a8f757a5dfa16c6a2",
+      "head": "f63a02462d1eebd5b06b45ebdf1d2705c919413a",
+      "rootLicenses": [
+        {
+          "status": "observed",
+          "ref": "90130bc3d3df2f186323d70a8f757a5dfa16c6a2",
+          "path": "LICENSE",
+          "blobSha": "609bd42da1d8bf134d41db3558258169dd6dbb75",
+          "rootLicense": "MIT"
+        },
+        {
+          "status": "observed",
+          "ref": "f63a02462d1eebd5b06b45ebdf1d2705c919413a",
+          "path": "LICENSE",
+          "blobSha": "609bd42da1d8bf134d41db3558258169dd6dbb75",
+          "rootLicense": "MIT"
+        }
+      ],
+      "compare": {
+        "status": "exact_pair",
+        "observedBase": "90130bc3d3df2f186323d70a8f757a5dfa16c6a2",
+        "mergeBase": "90130bc3d3df2f186323d70a8f757a5dfa16c6a2",
+        "observedHead": "f63a02462d1eebd5b06b45ebdf1d2705c919413a",
+        "providerStatus": "ahead",
+        "totalCommits": 9,
+        "returnedFiles": 7
+      },
+      "anchors": [
+        {
+          "index": 0,
+          "file": "partition-manager/partition-manager/Cargo.toml",
+          "line": 29,
+          "endLine": 29,
+          "severity": "medium",
+          "status": "overlap_observed",
+          "oldOverlap": [
+            29
+          ],
+          "newOverlap": [
+            29
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/Cargo.toml",
+            "previousPath": null,
+            "headBlobSha": "1b3bce14e47e14bb23d1fc0981197460c84b339a",
+            "additions": 2,
+            "deletions": 1
+          }
+        },
+        {
+          "index": 1,
+          "file": "partition-manager/partition-manager/src/ext/esa.rs",
+          "line": 61,
+          "endLine": 63,
+          "severity": "low",
+          "status": "overlap_observed",
+          "oldOverlap": [],
+          "newOverlap": [
+            61
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/src/ext/esa.rs",
+            "previousPath": null,
+            "headBlobSha": "3f71b40bb94879c80ec6f7a592e956edd0b1ac23",
+            "additions": 71,
+            "deletions": 7
+          }
+        },
+        {
+          "index": 2,
+          "file": "partition-manager/partition-manager/src/lib.rs",
+          "line": 138,
+          "endLine": 151,
+          "severity": "low",
+          "status": "overlap_observed",
+          "oldOverlap": [],
+          "newOverlap": [
+            138,
+            139,
+            140,
+            141,
+            142,
+            143,
+            144,
+            145,
+            146,
+            147,
+            148,
+            149
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/src/lib.rs",
+            "previousPath": null,
+            "headBlobSha": "a5c676d19ef2b885f3b88434df7779f9ab69b882",
+            "additions": 47,
+            "deletions": 1
+          }
+        },
+        {
+          "index": 3,
+          "file": "partition-manager/partition-manager/src/ext/bdd.rs",
+          "line": 53,
+          "endLine": 88,
+          "severity": "low",
+          "status": "overlap_observed",
+          "oldOverlap": [
+            53
+          ],
+          "newOverlap": [
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/src/ext/bdd.rs",
+            "previousPath": null,
+            "headBlobSha": "c9e6febd163dba9df6a0560e3232920efb81f507",
+            "additions": 129,
+            "deletions": 5
+          }
+        },
+        {
+          "index": 4,
+          "file": "partition-manager/partition-manager/src/ext/bdd.rs",
+          "line": 189,
+          "endLine": 201,
+          "severity": "low",
+          "status": "overlap_observed",
+          "oldOverlap": [],
+          "newOverlap": [
+            189,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199,
+            200,
+            201
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/src/ext/bdd.rs",
+            "previousPath": null,
+            "headBlobSha": "c9e6febd163dba9df6a0560e3232920efb81f507",
+            "additions": 129,
+            "deletions": 5
+          }
+        },
+        {
+          "index": 7,
+          "file": "partition-manager/partition-manager/src/test/bdd.rs",
+          "line": 120,
+          "endLine": 134,
+          "severity": "low",
+          "status": "overlap_observed",
+          "oldOverlap": [],
+          "newOverlap": [
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/src/test/bdd.rs",
+            "previousPath": null,
+            "headBlobSha": "571ea5b8d7ed627248f87a89d3c1473612fe9ca4",
+            "additions": 50,
+            "deletions": 1
+          }
+        },
+        {
+          "index": 20,
+          "file": "partition-manager/partition-manager/src/ext/esa.rs",
+          "line": 116,
+          "endLine": 116,
+          "severity": "low",
+          "status": "overlap_observed",
+          "oldOverlap": [],
+          "newOverlap": [
+            116
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/src/ext/esa.rs",
+            "previousPath": null,
+            "headBlobSha": "3f71b40bb94879c80ec6f7a592e956edd0b1ac23",
+            "additions": 71,
+            "deletions": 7
+          }
+        },
+        {
+          "index": 21,
+          "file": "partition-manager/partition-manager/src/ext/esa.rs",
+          "line": 34,
+          "endLine": 36,
+          "severity": "low",
+          "status": "overlap_observed",
+          "oldOverlap": [
+            34
+          ],
+          "newOverlap": [
+            34,
+            35,
+            36
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/src/ext/esa.rs",
+            "previousPath": null,
+            "headBlobSha": "3f71b40bb94879c80ec6f7a592e956edd0b1ac23",
+            "additions": 71,
+            "deletions": 7
+          }
+        },
+        {
+          "index": 22,
+          "file": "partition-manager/partition-manager/src/ext/esa.rs",
+          "line": 96,
+          "endLine": 100,
+          "severity": "low",
+          "status": "overlap_observed",
+          "oldOverlap": [],
+          "newOverlap": [
+            96,
+            97,
+            98,
+            99,
+            100
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/src/ext/esa.rs",
+            "previousPath": null,
+            "headBlobSha": "3f71b40bb94879c80ec6f7a592e956edd0b1ac23",
+            "additions": 71,
+            "deletions": 7
+          }
+        },
+        {
+          "index": 23,
+          "file": "partition-manager/partition-manager/Cargo.toml",
+          "line": 40,
+          "endLine": 40,
+          "severity": "low",
+          "status": "overlap_observed",
+          "oldOverlap": [],
+          "newOverlap": [
+            40
+          ],
+          "observedFile": {
+            "path": "partition-manager/partition-manager/Cargo.toml",
+            "previousPath": null,
+            "headBlobSha": "1b3bce14e47e14bb23d1fc0981197460c84b339a",
+            "additions": 2,
+            "deletions": 1
+          }
+        }
+      ]
+    },
+    {
+      "source": "cpp",
+      "id": "dragonflydb/dragonfly#6011",
+      "repo": "https://github.com/dragonflydb/dragonfly",
+      "base": "0ceda9f2777a495190beb8b6be562b5c9b3e558c",
+      "head": "607c9bcca200124745af6c0d9781f4db4b8d3a81",
+      "rootLicenses": [
+        {
+          "status": "observed",
+          "ref": "0ceda9f2777a495190beb8b6be562b5c9b3e558c",
+          "path": "LICENSE.md",
+          "blobSha": "b6367f96e27e7a7c8dde0e1ddd78e19409d1088c",
+          "rootLicense": "BUSL-1.1"
+        },
+        {
+          "status": "observed",
+          "ref": "607c9bcca200124745af6c0d9781f4db4b8d3a81",
+          "path": "LICENSE.md",
+          "blobSha": "b6367f96e27e7a7c8dde0e1ddd78e19409d1088c",
+          "rootLicense": "BUSL-1.1"
+        }
+      ],
+      "compare": {
+        "status": "merge_base_mismatch",
+        "observedBase": "0ceda9f2777a495190beb8b6be562b5c9b3e558c",
+        "mergeBase": "8ce10fe7f8512e1f2e0c69abc8859d4a8caa2962",
+        "observedHead": "607c9bcca200124745af6c0d9781f4db4b8d3a81",
+        "providerStatus": "diverged",
+        "totalCommits": 1,
+        "returnedFiles": 3
+      },
+      "anchors": [
+        {
+          "index": 0,
+          "file": "src/facade/dragonfly_connection.cc",
+          "line": 2353,
+          "endLine": 2353,
+          "severity": "high",
+          "status": "unverified_pair",
+          "oldOverlap": [],
+          "newOverlap": []
+        },
+        {
+          "index": 1,
+          "file": "src/facade/dragonfly_connection.cc",
+          "line": 2338,
+          "endLine": 2338,
+          "severity": "high",
+          "status": "unverified_pair",
+          "oldOverlap": [],
+          "newOverlap": []
+        }
+      ]
+    },
+    {
+      "source": "cpp",
+      "id": "carla-simulator/carla#9652",
+      "repo": "https://github.com/carla-simulator/carla",
+      "base": "815b8ba2c92cd25ab4789565e7563fe86ddfc83a",
+      "head": "4ed53703369b03db47284c920c70ff17081bcd4c",
+      "rootLicenses": [
+        {
+          "status": "observed",
+          "ref": "815b8ba2c92cd25ab4789565e7563fe86ddfc83a",
+          "path": "LICENSE",
+          "blobSha": "106598809e333f0af29602da9eafc28dbdf55843",
+          "rootLicense": "MIT"
+        },
+        {
+          "status": "observed",
+          "ref": "4ed53703369b03db47284c920c70ff17081bcd4c",
+          "path": "LICENSE",
+          "blobSha": "106598809e333f0af29602da9eafc28dbdf55843",
+          "rootLicense": "MIT"
+        }
+      ],
+      "compare": {
+        "status": "exact_pair",
+        "observedBase": "815b8ba2c92cd25ab4789565e7563fe86ddfc83a",
+        "mergeBase": "815b8ba2c92cd25ab4789565e7563fe86ddfc83a",
+        "observedHead": "4ed53703369b03db47284c920c70ff17081bcd4c",
+        "providerStatus": "ahead",
+        "totalCommits": 1,
+        "returnedFiles": 6
+      },
+      "anchors": [
+        {
+          "index": 0,
+          "file": "LibCarla/source/carla/road/Map.cpp",
+          "line": 1298,
+          "endLine": 1298,
+          "severity": "high",
+          "status": "no_changed_line_overlap",
+          "oldOverlap": [],
+          "newOverlap": [],
+          "observedFile": {
+            "path": "LibCarla/source/carla/road/Map.cpp",
+            "previousPath": null,
+            "headBlobSha": "9308bc066eb1e9363c3af2523d2428acd5cecacd",
+            "additions": 29,
+            "deletions": 2
+          }
+        }
+      ]
+    },
+    {
+      "source": "cpp",
+      "id": "carla-simulator/carla#9653",
+      "repo": "https://github.com/carla-simulator/carla",
+      "base": "b2948a2bad73e3188bf1f3e0133389ebcd6991c9",
+      "head": "7649e0aae8ef8c725d86ba9758c642fef310261f",
+      "rootLicenses": [
+        {
+          "status": "observed",
+          "ref": "b2948a2bad73e3188bf1f3e0133389ebcd6991c9",
+          "path": "LICENSE",
+          "blobSha": "106598809e333f0af29602da9eafc28dbdf55843",
+          "rootLicense": "MIT"
+        },
+        {
+          "status": "observed",
+          "ref": "7649e0aae8ef8c725d86ba9758c642fef310261f",
+          "path": "LICENSE",
+          "blobSha": "106598809e333f0af29602da9eafc28dbdf55843",
+          "rootLicense": "MIT"
+        }
+      ],
+      "compare": {
+        "status": "merge_base_mismatch",
+        "observedBase": "b2948a2bad73e3188bf1f3e0133389ebcd6991c9",
+        "mergeBase": "815b8ba2c92cd25ab4789565e7563fe86ddfc83a",
+        "observedHead": "7649e0aae8ef8c725d86ba9758c642fef310261f",
+        "providerStatus": "diverged",
+        "totalCommits": 1,
+        "returnedFiles": 4
+      },
+      "anchors": [
+        {
+          "index": 0,
+          "file": "Unreal/CarlaUnreal/Plugins/Carla/Source/Carla/Util/BoundingBoxCalculator.cpp",
+          "line": 81,
+          "endLine": 81,
+          "severity": "high",
+          "status": "unverified_pair",
+          "oldOverlap": [],
+          "newOverlap": []
+        }
+      ]
+    },
+    {
+      "source": "cpp",
+      "id": "libuv/libuv#4936",
+      "repo": "https://github.com/libuv/libuv",
+      "base": "3e9ae1bca07f8155bc4249a21ec41ca2c86fdb93",
+      "head": "fa3aef007ade8c7d0a4f7f38c5d61cd8950271ff",
+      "rootLicenses": [
+        {
+          "status": "observed",
+          "ref": "3e9ae1bca07f8155bc4249a21ec41ca2c86fdb93",
+          "path": "LICENSE",
+          "blobSha": "6566365d4f238005a3358710e20b2acde266b594",
+          "rootLicense": "MIT"
+        },
+        {
+          "status": "observed",
+          "ref": "fa3aef007ade8c7d0a4f7f38c5d61cd8950271ff",
+          "path": "LICENSE",
+          "blobSha": "6566365d4f238005a3358710e20b2acde266b594",
+          "rootLicense": "MIT"
+        }
+      ],
+      "compare": {
+        "status": "merge_base_mismatch",
+        "observedBase": "3e9ae1bca07f8155bc4249a21ec41ca2c86fdb93",
+        "mergeBase": "9c876b2f3bac0027de95197ebd71919b52aab6b1",
+        "observedHead": "fa3aef007ade8c7d0a4f7f38c5d61cd8950271ff",
+        "providerStatus": "diverged",
+        "totalCommits": 1,
+        "returnedFiles": 3
+      },
+      "anchors": [
+        {
+          "index": 0,
+          "file": "src/win/fs.c",
+          "line": 445,
+          "endLine": 445,
+          "severity": "high",
+          "status": "unverified_pair",
+          "oldOverlap": [],
+          "newOverlap": []
+        }
+      ]
+    },
+    {
+      "source": "cpp",
+      "id": "opencv/opencv#29240",
+      "repo": "https://github.com/opencv/opencv",
+      "base": "aed41fdabe3c5381395e2a7a8272c7519f3c289f",
+      "head": "a26c9b63fd92fbffa35c14cf922e630070ea0755",
+      "rootLicenses": [
+        {
+          "status": "observed",
+          "ref": "aed41fdabe3c5381395e2a7a8272c7519f3c289f",
+          "path": "LICENSE",
+          "blobSha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "rootLicense": "Apache-2.0"
+        },
+        {
+          "status": "observed",
+          "ref": "a26c9b63fd92fbffa35c14cf922e630070ea0755",
+          "path": "LICENSE",
+          "blobSha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "rootLicense": "Apache-2.0"
+        }
+      ],
+      "compare": {
+        "status": "merge_base_mismatch",
+        "observedBase": "aed41fdabe3c5381395e2a7a8272c7519f3c289f",
+        "mergeBase": "1b047868dda019a91bd116c4da48f6294ea18cce",
+        "observedHead": "a26c9b63fd92fbffa35c14cf922e630070ea0755",
+        "providerStatus": "diverged",
+        "totalCommits": 1,
+        "returnedFiles": 2
+      },
+      "anchors": [
+        {
+          "index": 0,
+          "file": "modules/features2d/src/brisk.cpp",
+          "line": 2040,
+          "endLine": 2040,
+          "severity": "high",
+          "status": "unverified_pair",
+          "oldOverlap": [],
+          "newOverlap": []
+        }
+      ]
+    },
+    {
+      "source": "cpp",
+      "id": "tesseract-ocr/tesseract#4138",
+      "repo": "https://github.com/tesseract-ocr/tesseract",
+      "base": "063ad31a6018af928816ead25ffbb7584f667d22",
+      "head": "3173bfeda9f47e010c270363d6841f237b671fc9",
+      "rootLicenses": [
+        {
+          "status": "observed",
+          "ref": "063ad31a6018af928816ead25ffbb7584f667d22",
+          "path": "LICENSE",
+          "blobSha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "rootLicense": "Apache-2.0"
+        },
+        {
+          "status": "observed",
+          "ref": "3173bfeda9f47e010c270363d6841f237b671fc9",
+          "path": "LICENSE",
+          "blobSha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "rootLicense": "Apache-2.0"
+        }
+      ],
+      "compare": {
+        "status": "merge_base_mismatch",
+        "observedBase": "063ad31a6018af928816ead25ffbb7584f667d22",
+        "mergeBase": "7e0c1d708bfb81d119f9cfff5750a2a278f3f9c0",
+        "observedHead": "3173bfeda9f47e010c270363d6841f237b671fc9",
+        "providerStatus": "diverged",
+        "totalCommits": 2,
+        "returnedFiles": 1
+      },
+      "anchors": [
+        {
+          "index": 0,
+          "file": "src/api/hocrrenderer.cpp",
+          "line": 504,
+          "endLine": 504,
+          "severity": "high",
+          "status": "unverified_pair",
+          "oldOverlap": [],
+          "newOverlap": []
+        }
+      ]
+    },
+    {
+      "source": "cpp",
+      "id": "valkey-io/valkey#3836",
+      "repo": "https://github.com/valkey-io/valkey",
+      "base": "ddadbdf5df2dc3c2f6af67e21091a77b548e9021",
+      "head": "9321c56ac2bad587e274764b91a9fea5b34a5e54",
+      "rootLicenses": [
+        {
+          "status": "observed",
+          "ref": "ddadbdf5df2dc3c2f6af67e21091a77b548e9021",
+          "path": "COPYING",
+          "blobSha": "2254cb05c4434c5d2ec74282eca5b0d00323e228",
+          "rootLicense": "BSD-family"
+        },
+        {
+          "status": "observed",
+          "ref": "9321c56ac2bad587e274764b91a9fea5b34a5e54",
+          "path": "COPYING",
+          "blobSha": "2254cb05c4434c5d2ec74282eca5b0d00323e228",
+          "rootLicense": "BSD-family"
+        }
+      ],
+      "compare": {
+        "status": "merge_base_mismatch",
+        "observedBase": "ddadbdf5df2dc3c2f6af67e21091a77b548e9021",
+        "mergeBase": "d9ba5aba3854a236298a159241d377532aa2c8e7",
+        "observedHead": "9321c56ac2bad587e274764b91a9fea5b34a5e54",
+        "providerStatus": "diverged",
+        "totalCommits": 3,
+        "returnedFiles": 6
+      },
+      "anchors": [
+        {
+          "index": 1,
+          "file": "src/cluster.c",
+          "line": 789,
+          "endLine": 789,
+          "severity": "high",
+          "status": "unverified_pair",
+          "oldOverlap": [],
+          "newOverlap": []
+        }
+      ]
+    }
+  ]
+}
