@@ -289,3 +289,25 @@ test('extended Git headers resolve ambiguous rename endpoints without classifyin
    '--- a/old.c','+++ b/new.c','@@ -1 +1 @@','-rename from image.bin','+copy from image.bin'].join('\n');
  assert.deepEqual(core.splitUnifiedDiff(text).map(({path,kind})=>({path,kind})),[{path:'new.c',kind:'source'}]);
 });
+
+test('optimized diff parser retains binary evidence from every endpoint and rejects ambiguous metadata safely',()=>{
+ const hunk='@@ -1 +1 @@\n-old\n+new';
+ const cases=[
+   {name:'normal',diff:'diff --git a/src/a.c b/src/a.c\n--- a/src/a.c\n+++ b/src/a.c\n'+hunk,path:'src/a.c',kind:'source'},
+   {name:'equal ambiguous endpoints',diff:'diff --git a/folder b/name.c b/folder b/name.c\n--- a/folder b/name.c\t\n+++ b/folder b/name.c\t\n'+hunk,path:'folder b/name.c',kind:'source'},
+   {name:'contradictory old header remains binary',diff:'diff --git a/src/a.c b/src/a.c\n--- a/private.BIN\n+++ b/src/a.c\n'+hunk,path:'src/a.c',kind:'binary'},
+   {name:'invalid destination cannot erase binary evidence',diff:'diff --git a/private.BIN b/src/a.c\n--- a/private.BIN\n+++ c/invalid.c\n'+hunk,path:'<unknown>',kind:'binary'},
+   {name:'extended binary evidence survives malformed destination',diff:'diff --git a/a.c b/b.c\nrename from private.BIN\nrename to "unterminated\n',path:'<unknown>',kind:'binary'},
+   {name:'native binary marker',diff:'diff --git a/opaque b/opaque\nBinary files a/opaque and b/opaque differ',path:'opaque',kind:'binary'},
+   {name:'hunk text is not metadata',diff:'diff --git a/a.c b/a.c\n--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-rename from private.BIN\n+Binary files a and b differ',path:'a.c',kind:'source'},
+   {name:'delete old quoted file',diff:'diff --git "a/with space.BIN" "b/with space.BIN"\n--- "a/with space.BIN"\t\n+++ /dev/null\n@@ -1 +0,0 @@\n-private',path:'with space.BIN',kind:'binary'},
+   {name:'generated classification preserved',diff:'diff --git a/build/out.c b/build/out.c\n--- a/build/out.c\n+++ b/build/out.c\n'+hunk,path:'build/out.c',kind:'generated'}
+ ];
+ for(const fixture of cases){
+   const [block]=core.splitUnifiedDiff(fixture.diff);
+   assert.deepEqual({path:block.path,kind:block.kind,text:block.text},{path:fixture.path,kind:fixture.kind,text:fixture.diff},fixture.name);
+ }
+ // Repeated malformed metadata must not affect the next file's regex state.
+ const mixed=cases.map(item=>item.diff.endsWith('\n')?item.diff:item.diff+'\n').join('');
+ assert.deepEqual(core.splitUnifiedDiff(mixed).map(({path,kind})=>({path,kind})),cases.map(({path,kind})=>({path,kind})));
+});

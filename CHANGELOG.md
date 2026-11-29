@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.18.17
+
+- Reduce allocations and repeated generated-path classification in the canonical diff parser. Retain every binary endpoint, native binary marker and quoted/ambiguous path safety check introduced in 4.18.16.
+- Require paired performance qualification of the latest and previous distinct immutable runtimes on parser-affecting PRs, preserving the existing thresholds and raw samples.
+
 ## 4.18.16
 
 - Keep known binary endpoints metadata-only through Git renames and copies even when attributes force textual hunks and the destination uses a source-like suffix. Resolve explicit quoted rename/copy paths; retain ordinary source evidence. Regression uses native Git rename and copy with synthetic payload sentinels and tests both semantic context and review evidence chunks.

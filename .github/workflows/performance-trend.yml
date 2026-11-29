@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/*performance*'
+      - 'context-builder.js'
       - '.github/workflows/performance-trend.yml'
   schedule:
     - cron: '29 4 * * 1'

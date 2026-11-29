@@ -44,20 +44,75 @@ jobs:
       - run: npm run check
 
   package-reproducibility:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
+    permissions:
+      contents: read
+      attestations: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '22.22.2'
       - run: npm run check:reproducible
+      - id: performance-impact
+        if: github.event_name == 'pull_request'
+        name: Select paired performance qualification for parser/runtime benchmark changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          if git diff --quiet "$BASE_SHA" HEAD -- context-builder.js 'scripts/*performance*'; then
+            echo 'required=false' >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            test "$status" -eq 1
+            echo 'required=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Measure latest and previous distinct released runtimes on this exact candidate
+        if: steps.performance-impact.outputs.required == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for selection in latest previous; do
+            directory="$RUNNER_TEMP/core-perf-$selection"
+            identity="PR_PERFORMANCE_BASELINE_$selection.json"
+            report="PR_PERFORMANCE_PAIRED_$selection.json"
+            node scripts/paired-performance-snapshot.js resolve "$directory" "$identity" "$selection"
+            node scripts/paired-performance-snapshot.js measure "$directory" "$identity" "$report"
+          done
+      - name: Preserve both raw paired reports before qualification
+        if: ${{ always() && steps.performance-impact.outputs.required == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-pr-paired-performance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            PR_PERFORMANCE_BASELINE_*.json
+            PR_PERFORMANCE_PAIRED_*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Require both paired comparisons before CI Gate
+        if: steps.performance-impact.outputs.required == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="$(git rev-parse HEAD)"
+          node scripts/paired-performance-snapshot.js verify PR_PERFORMANCE_PAIRED_latest.json "$expected"
+          node scripts/paired-performance-snapshot.js verify PR_PERFORMANCE_PAIRED_previous.json "$expected"
       - name: Attribute 4 MiB Core pipeline latency in seven isolated samples
+        if: steps.performance-impact.outputs.required != 'true'
         run: node scripts/write-performance-snapshot.js PR_PERFORMANCE_DIAGNOSTIC.json
       - name: Preserve raw PR performance diagnostic
-        if: ${{ always() }}
+        if: ${{ always() && steps.performance-impact.outputs.required != 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: core-pr-performance-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
