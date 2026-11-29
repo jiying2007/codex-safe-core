@@ -749,5 +749,347 @@
         }
       ]
     }
-  ]
+  ],
+  "directEndpointObservations": {
+    "schemaVersion": 1,
+    "method": "git-blob-byte-verified-bounded-lcs-two-tie-breaks",
+    "maxFileBytes": 1048576,
+    "maxAlignmentCells": 12000000,
+    "maxMiddleLines": 16000,
+    "sourceCodeRedistributed": false,
+    "fileLicenseHeaderInspectionsOnly": true,
+    "independentDefectAdjudication": false,
+    "qualificationAuthority": false,
+    "referenceSideDeclared": false,
+    "limitations": "Compare exact Base and Head file contents independently of the provider merge base. Common prefix/suffix are fixed; the remaining bounded LCS uses two deterministic tie-breaks. Overlap in both alignments is not proof of a unique canonical Git diff, label side, defect, fix, or full PR coverage. Line alignment ignores final LF termination; Git blob hash verifies all bytes. Root and file header observations do not constitute full legal clearance. No source text or model execution retained.",
+    "summary": {
+      "comparedFiles": 5,
+      "blobHashesVerified": 10,
+      "overlapBothAlignments": 4,
+      "noOverlapBothAlignments": 1,
+      "tieSensitiveOverlap": 0,
+      "unavailableComparisons": 0,
+      "licenseDeferredReferences": 2
+    },
+    "records": [
+      {
+        "id": "carla-simulator/carla#9653",
+        "repo": "https://github.com/carla-simulator/carla",
+        "base": "b2948a2bad73e3188bf1f3e0133389ebcd6991c9",
+        "head": "7649e0aae8ef8c725d86ba9758c642fef310261f",
+        "file": "Unreal/CarlaUnreal/Plugins/Carla/Source/Carla/Util/BoundingBoxCalculator.cpp",
+        "referenceIndex": 0,
+        "line": 81,
+        "endLine": 81,
+        "status": "overlap_both_alignments",
+        "endpoints": [
+          {
+            "ref": "b2948a2bad73e3188bf1f3e0133389ebcd6991c9",
+            "blobSha": "b0fcf686726fab3d9fa3b5c3c61c8264f0db7370",
+            "bytes": 21868,
+            "lineCount": 671,
+            "licenseHeader": "MIT",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          },
+          {
+            "ref": "7649e0aae8ef8c725d86ba9758c642fef310261f",
+            "blobSha": "571043d8d0823b64806e25c03f94b53af5f9d7ef",
+            "bytes": 22394,
+            "lineCount": 683,
+            "licenseHeader": "MIT",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          }
+        ],
+        "alignment": {
+          "status": "overlap_both_alignments",
+          "commonPrefix": 11,
+          "commonSuffix": 589,
+          "oldMiddleLines": 71,
+          "newMiddleLines": 83,
+          "cells": 6048,
+          "alignments": [
+            {
+              "tieBreak": "delete-first",
+              "additions": 17,
+              "deletions": 5,
+              "oldOverlap": [
+                81
+              ],
+              "newOverlap": [
+                81
+              ]
+            },
+            {
+              "tieBreak": "insert-first",
+              "additions": 17,
+              "deletions": 5,
+              "oldOverlap": [
+                81
+              ],
+              "newOverlap": [
+                81
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "libuv/libuv#4936",
+        "repo": "https://github.com/libuv/libuv",
+        "base": "3e9ae1bca07f8155bc4249a21ec41ca2c86fdb93",
+        "head": "fa3aef007ade8c7d0a4f7f38c5d61cd8950271ff",
+        "file": "src/win/fs.c",
+        "referenceIndex": 0,
+        "line": 445,
+        "endLine": 445,
+        "status": "overlap_both_alignments",
+        "endpoints": [
+          {
+            "ref": "3e9ae1bca07f8155bc4249a21ec41ca2c86fdb93",
+            "blobSha": "3bd610ba410378d53b6f5c208df706bbfa3e837c",
+            "bytes": 107131,
+            "lineCount": 3815,
+            "licenseHeader": "MIT",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          },
+          {
+            "ref": "fa3aef007ade8c7d0a4f7f38c5d61cd8950271ff",
+            "blobSha": "79afaaee6247a587e7032e6013047c480b22dedd",
+            "bytes": 111441,
+            "lineCount": 3960,
+            "licenseHeader": "MIT",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          }
+        ],
+        "alignment": {
+          "status": "overlap_both_alignments",
+          "commonPrefix": 184,
+          "commonSuffix": 831,
+          "oldMiddleLines": 2800,
+          "newMiddleLines": 2945,
+          "cells": 8251746,
+          "alignments": [
+            {
+              "tieBreak": "delete-first",
+              "additions": 177,
+              "deletions": 32,
+              "oldOverlap": [],
+              "newOverlap": [
+                445
+              ]
+            },
+            {
+              "tieBreak": "insert-first",
+              "additions": 177,
+              "deletions": 32,
+              "oldOverlap": [],
+              "newOverlap": [
+                445
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "opencv/opencv#29240",
+        "repo": "https://github.com/opencv/opencv",
+        "base": "aed41fdabe3c5381395e2a7a8272c7519f3c289f",
+        "head": "a26c9b63fd92fbffa35c14cf922e630070ea0755",
+        "file": "modules/features2d/src/brisk.cpp",
+        "referenceIndex": 0,
+        "line": 2040,
+        "endLine": 2040,
+        "status": "overlap_both_alignments",
+        "endpoints": [
+          {
+            "ref": "aed41fdabe3c5381395e2a7a8272c7519f3c289f",
+            "blobSha": "4be003e1cdcd5987fbb5a69da9e39af7774d97a0",
+            "bytes": 75625,
+            "lineCount": 2435,
+            "licenseHeader": "BSD-family",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          },
+          {
+            "ref": "a26c9b63fd92fbffa35c14cf922e630070ea0755",
+            "blobSha": "f8327b0433cb1e8c543a4ce107c35425e6eaabc8",
+            "bytes": 75721,
+            "lineCount": 2435,
+            "licenseHeader": "BSD-family",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          }
+        ],
+        "alignment": {
+          "status": "overlap_both_alignments",
+          "commonPrefix": 106,
+          "commonSuffix": 395,
+          "oldMiddleLines": 1934,
+          "newMiddleLines": 1934,
+          "cells": 3744225,
+          "alignments": [
+            {
+              "tieBreak": "delete-first",
+              "additions": 4,
+              "deletions": 4,
+              "oldOverlap": [
+                2040
+              ],
+              "newOverlap": [
+                2040
+              ]
+            },
+            {
+              "tieBreak": "insert-first",
+              "additions": 4,
+              "deletions": 4,
+              "oldOverlap": [
+                2040
+              ],
+              "newOverlap": [
+                2040
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "tesseract-ocr/tesseract#4138",
+        "repo": "https://github.com/tesseract-ocr/tesseract",
+        "base": "063ad31a6018af928816ead25ffbb7584f667d22",
+        "head": "3173bfeda9f47e010c270363d6841f237b671fc9",
+        "file": "src/api/hocrrenderer.cpp",
+        "referenceIndex": 0,
+        "line": 504,
+        "endLine": 504,
+        "status": "overlap_both_alignments",
+        "endpoints": [
+          {
+            "ref": "063ad31a6018af928816ead25ffbb7584f667d22",
+            "blobSha": "6744a8780f59320c5a2a870fd617abb071ae3819",
+            "bytes": 20146,
+            "lineCount": 546,
+            "licenseHeader": "Apache-2.0",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          },
+          {
+            "ref": "3173bfeda9f47e010c270363d6841f237b671fc9",
+            "blobSha": "b881e73c05dc96cbce68116f138a01b076b0c470",
+            "bytes": 20248,
+            "lineCount": 548,
+            "licenseHeader": "Apache-2.0",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          }
+        ],
+        "alignment": {
+          "status": "overlap_both_alignments",
+          "commonPrefix": 502,
+          "commonSuffix": 22,
+          "oldMiddleLines": 22,
+          "newMiddleLines": 24,
+          "cells": 575,
+          "alignments": [
+            {
+              "tieBreak": "delete-first",
+              "additions": 23,
+              "deletions": 21,
+              "oldOverlap": [
+                504
+              ],
+              "newOverlap": [
+                504
+              ]
+            },
+            {
+              "tieBreak": "insert-first",
+              "additions": 23,
+              "deletions": 21,
+              "oldOverlap": [
+                504
+              ],
+              "newOverlap": [
+                504
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "valkey-io/valkey#3836",
+        "repo": "https://github.com/valkey-io/valkey",
+        "base": "ddadbdf5df2dc3c2f6af67e21091a77b548e9021",
+        "head": "9321c56ac2bad587e274764b91a9fea5b34a5e54",
+        "file": "src/cluster.c",
+        "referenceIndex": 1,
+        "line": 789,
+        "endLine": 789,
+        "status": "no_overlap_both_alignments",
+        "endpoints": [
+          {
+            "ref": "ddadbdf5df2dc3c2f6af67e21091a77b548e9021",
+            "blobSha": "ed2e51a92c054823f7940c12cc0a67060134febf",
+            "bytes": 72924,
+            "lineCount": 1825,
+            "licenseHeader": "BSD-3-Clause",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          },
+          {
+            "ref": "9321c56ac2bad587e274764b91a9fea5b34a5e54",
+            "blobSha": "f6e141b968c5af7c3acd1a77db9d2439eb18879d",
+            "bytes": 73099,
+            "lineCount": 1828,
+            "licenseHeader": "BSD-3-Clause",
+            "headerLinesInspected": 80,
+            "gitBlobHashVerified": true
+          }
+        ],
+        "alignment": {
+          "status": "no_overlap_both_alignments",
+          "commonPrefix": 776,
+          "commonSuffix": 1040,
+          "oldMiddleLines": 9,
+          "newMiddleLines": 12,
+          "cells": 130,
+          "alignments": [
+            {
+              "tieBreak": "delete-first",
+              "additions": 10,
+              "deletions": 7,
+              "oldOverlap": [],
+              "newOverlap": []
+            },
+            {
+              "tieBreak": "insert-first",
+              "additions": 10,
+              "deletions": 7,
+              "oldOverlap": [],
+              "newOverlap": []
+            }
+          ]
+        }
+      }
+    ],
+    "restricted": [
+      {
+        "id": "dragonflydb/dragonfly#6011",
+        "repo": "https://github.com/dragonflydb/dragonfly",
+        "base": "0ceda9f2777a495190beb8b6be562b5c9b3e558c",
+        "head": "607c9bcca200124745af6c0d9781f4db4b8d3a81",
+        "referenceIndexes": [
+          0,
+          1
+        ],
+        "rootLicense": "BUSL-1.1",
+        "status": "license_review_required",
+        "sourceAcquired": false
+      }
+    ]
+  }
 }
