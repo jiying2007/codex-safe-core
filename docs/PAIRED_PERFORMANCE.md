@@ -1,15 +1,20 @@
 # Paired Core performance measurements
 
 Performance Trend resolves the newest final immutable Core release on the
-candidate's ancestry whose commit differs from the candidate. It verifies the
-release attestation and checks out that exact commit in a separate worktree.
-An unavailable, unverified or non-ancestor release stops qualification.
+candidate's ancestry with a **distinct runtime digest**. It verifies the release
+attestation and `CORE_DIGESTS.json` asset, then checks out that exact commit
+in a separate worktree and verifies the runtime digest against the checkout.
+Governance-only commits do not make the latest identical runtime a valid
+baseline. A missing verified distinct runtime stops qualification.
 
 The current benchmark harness measures both runtime checkouts in the same job
 with the same Node executable, workload and resource limits. Seven pairs run
 in isolated subprocesses, alternating which side runs first. Each subprocess
 has a 30-second deadline. Source SHAs and clean tracked files are checked before
-and after measurement; the report includes harness and orchestrator hashes.
+and after measurement; both runtime digests must match the resolved identities.
+The report includes harness and orchestrator hashes; workload SHA and byte
+count must match the common harness, and per-phase samples must match the raw
+ordered observations.
 
 Raw observations, including a failed child and all observations preceding it,
 are uploaded before comparison. Missing or invalid samples are never zero-cost
