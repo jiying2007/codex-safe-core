@@ -1,6 +1,6 @@
 # Quality Platform
 
-Codex Safe Core 4.18.18 / Quality Platform v3 keeps the shared deterministic quality platform stable while adding Finding Claim Contract v1 and preserving Model Routing Contract v1, change-aware Evidence Risk and the canonical `CI Gate`. Safe Contract v2, Policy Schema v4, Runtime v3 and Provider Contract v3 remain the safety boundary.
+Codex Safe Core 4.18.19 / Quality Platform v3 keeps the shared deterministic quality platform stable while adding Finding Claim Contract v1 and preserving Model Routing Contract v1, change-aware Evidence Risk and the canonical `CI Gate`. Safe Contract v2, Policy Schema v4, Runtime v3 and Provider Contract v3 remain the safety boundary.
 
 Finding identity is layered rather than interchangeable. `stableFindingId` is an evidence-scoped local-review identity used with an evidence digest for resolution suppression. `claimFingerprint` is a remote-publication identity bound to a controller-derived code anchor, category, normalized root-cause key and claim class. Neither identity alone authorizes mutation: products must additionally prove complete current evidence, current snapshot, remote-object ownership and lifecycle state. Unknown or legacy identity can be displayed but cannot authorize reuse or resolution.
 
@@ -87,6 +87,6 @@ Coordinated Family Upgrade is two-phase and enumerates only `active` consumers f
 
 ## Repository governance
 
-`repository-governance-contract.json` defines one canonical server-side GitHub Ruleset baseline for all six Family repositories: PR-based changes, exactly one strict required status context (`CI Gate`), deletion/non-fast-forward protection, at most one `pull_request` bypass actor, and repository-native `delete_branch_on_merge`. Each repository keeps its full product-specific CI matrix; `CI Gate` is an `if: always()` aggregate that fails unless every declared CI dependency succeeds. `scripts/verify-repository-ruleset.js` audits the live server state and `scripts/apply-repository-governance.js` is the dry-run-first administrator repair path. Core Release Validation, Family Snapshot creation and the shared Family Release Guard fail closed when this control is absent or drifted.
+`repository-governance-contract.json` defines one canonical server-side GitHub Ruleset baseline for all five Family repositories: PR-based changes, exactly one strict required status context (`CI Gate`), deletion/non-fast-forward protection, at most one `pull_request` bypass actor, and repository-native `delete_branch_on_merge`. Each repository keeps its full product-specific CI matrix; `CI Gate` is an `if: always()` aggregate that fails unless every declared CI dependency succeeds. `scripts/verify-repository-ruleset.js` audits the live server state and `scripts/apply-repository-governance.js` is the dry-run-first administrator repair path. Core Release Validation, Family Snapshot creation and the shared Family Release Guard fail closed when this control is absent or drifted.
 
 Change Safe remains a deterministic delivery product with zero model calls by default; unifying Family model evidence does not restore model-generated PR/MR narrative.

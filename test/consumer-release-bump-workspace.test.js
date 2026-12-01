@@ -36,8 +36,8 @@ test('consumer verifier reads product identity from the caller workspace, never 
   assert.doesNotMatch(source,/require\(['"]\.\.\/package\.json['"]\)/);
 });
 
-test('consumer verifier enforces existing Service and Diagnose product aliases',()=>{
-  assert.match(source,/\['serviceVersion','diagnoseVersion'\]/);
+test('consumer verifier enforces existing Service product alias',()=>{
+  assert.match(source,/\['serviceVersion'\]/);
   assert.match(source,/product\[alias\]!==after/);
 });
 

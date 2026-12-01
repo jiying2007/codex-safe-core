@@ -7,14 +7,15 @@ const contract=require('../repository-governance-contract.json');
 const {assess,policyFor}=require('../scripts/verify-repository-ruleset');
 const root=path.resolve(__dirname,'..');
 
-test('Core and the five active products have native protection and identical registry scope',()=>{
+test('Core and the four active products have native protection and identical registry scope',()=>{
   assert.equal(contract.maintenanceModel,'solo-maintainer');
   assert.equal(contract.pullRequest.minimumApprovals,0);
   assert.equal(contract.pullRequest.requireLastPushApproval,false);
-  assert.equal(contract.repositories.length,6);
+  assert.equal(contract.repositories.length,5);
   const registry=require('../family-registry.json');
   assert.deepEqual(new Set(contract.repositories),new Set([registry.core.repository,...Object.keys(registry.consumers)]));
   assert.equal(contract.repositories.includes('codex-debug'),false);
+  assert.equal(contract.repositories.includes('codex-diagnose'),false);
   assert.equal(contract.requiredStatusChecks.requireSourceBinding,true);
   assert.equal(contract.allowAutoMerge,false);
   assert.equal(policyFor('codex-review-service').protection,'native');
@@ -165,11 +166,11 @@ test('only a complete successful GitHub Actions CI Gate at exact main SHA qualif
   assert.throws(()=>validateMainGateCheckRuns(base,'missing'),/SHA/);
 });
 
-test('Service and Diagnose are audited against actual public native server state',async()=>{
+test('Service and Change are audited against actual public native server state',async()=>{
   const {auditRepository}=require('../scripts/verify-repository-ruleset');
   const {desiredRuleset,newRulesetTemplate}=require('../scripts/apply-repository-governance');
   const repository={default_branch:'main',delete_branch_on_merge:true,allow_auto_merge:false,private:false,allow_merge_commit:false,allow_squash_merge:true,allow_rebase_merge:false};
-  for(const name of ['codex-review-service','codex-diagnose']){
+  for(const name of ['codex-review-service','codex-pr']){
     const detail={id:17,...desiredRuleset(repository,newRulesetTemplate(),{repositoryName:name})};
     assert.deepEqual(detail.bypass_actors,[],'new native protection grants no bypass actor');
     const reads=[];
@@ -259,7 +260,7 @@ test('undeclared stricter review settings survive preparation and fail policy qu
   }
 });
 
-test('a late sixth-repository preflight error cannot partially write the first five Rulesets',()=>{
+test('a late fifth-repository preflight error cannot partially write the first four Rulesets',()=>{
   const {spawnSync}=require('node:child_process');
   const fixture=[
     "'use strict';",
@@ -278,10 +279,10 @@ test('a late sixth-repository preflight error cannot partially write the first f
     "      required_review_thread_resolution:false,required_reviewers:[],require_extra_approval_for_unattributed_changes:true}},",
     "    {type:'required_status_checks',parameters:{strict_required_status_checks_policy:true,",
     "      required_status_checks:[{context:'CI Gate'}]}}]};",
-    " else if(p.endsWith('/rulesets'))data=n==='codex-diagnose'?[]:[{id:17,name:'Codex Safe main protection'}];",
+    " else if(p.endsWith('/rulesets'))data=n==='codex-pr'?[]:[{id:17,name:'Codex Safe main protection'}];",
     " else if(p.endsWith('/branches/main'))data={commit:{sha:head}};",
     " else if(p.endsWith('/check-runs'))data={total_count:1,check_runs:[{name:'CI Gate',head_sha:head,",
-    "  app:{id:15368,slug:'github-actions'},status:'completed',conclusion:n==='codex-diagnose'?'failure':'success'}]};",
+    "  app:{id:15368,slug:'github-actions'},status:'completed',conclusion:n==='codex-review-service'?'failure':'success'}]};",
     " else if(p.split('/').length===4)data={name:n,full_name:'jiying2007/'+n,default_branch:'main',",
     "   private:false,allow_squash_merge:true,allow_merge_commit:false,allow_rebase_merge:false,",
     "   delete_branch_on_merge:true,allow_auto_merge:false};",
@@ -289,7 +290,7 @@ test('a late sixth-repository preflight error cannot partially write the first f
     " return Response.json(data);",
     "};",
     "main().then(()=>{console.error('unexpected governance success');process.exitCode=2;},error=>{",
-    " if(!String(error.message).includes('codex-diagnose')||writes!==0){console.error(error.stack);process.exitCode=3;}",
+    " if(!String(error.message).includes('codex-review-service')||writes!==0){console.error(error.stack);process.exitCode=3;}",
     " else console.log('PREFLIGHT_DENIED_NO_WRITES');",
     "});"
   ].join('\n');
@@ -321,7 +322,7 @@ test('legacy gh CLI API adapter uses stored CLI auth without extracting or loggi
     "     required_review_thread_resolution:false,required_reviewers:[],require_extra_approval_for_unattributed_changes:true}},",
     "   {type:'required_status_checks',parameters:{strict_required_status_checks_policy:true,",
     "     required_status_checks:[{context:'CI Gate'}]}}]};",
-    " else if(p.endsWith('/rulesets'))data=n==='codex-diagnose'?[]:[{id:17,name:'Codex Safe main protection'}];",
+    " else if(p.endsWith('/rulesets'))data=n==='codex-pr'?[]:[{id:17,name:'Codex Safe main protection'}];",
     " else if(p.endsWith('/branches/main'))data={commit:{sha:head}};",
     " else if(p.endsWith('/check-runs'))data={total_count:1,check_runs:[{name:'CI Gate',head_sha:head,",
     "    app:{id:15368,slug:'github-actions'},status:'completed',conclusion:'success'}]};",
@@ -340,7 +341,7 @@ test('legacy gh CLI API adapter uses stored CLI auth without extracting or loggi
     env:{...process.env,GH_TOKEN:'unknown command "token" for "gh auth"\nUsage: gh auth <command>',GITHUB_TOKEN:'poisoned-token'}
   });
   assert.equal(outcome.status,0,outcome.stderr||outcome.stdout);
-  assert.match(outcome.stdout,/PREFLIGHT PASS: 6 native repositories/);
+  assert.match(outcome.stdout,/PREFLIGHT PASS: 5 native repositories/);
   assert.match(outcome.stdout,/GH_API_READ_ONLY_PASS/);
   assert.match(outcome.stdout,/"auth": "gh-cli"/);
   assert.doesNotMatch(outcome.stdout,/poisoned-token|unknown command "token"/);
@@ -387,9 +388,9 @@ test('governance preserves exact Ruleset merge methods when public repo metadata
   assert.throws(()=>desiredRuleset(repo,foreign,{repositoryName:repo.name}),/invalid or ambiguous/);
 });
 
-test('new Diagnose Ruleset requires observed merge-method settings instead of silently assuming none or all',()=>{
+test('new Change Ruleset requires observed merge-method settings instead of silently assuming none or all',()=>{
   const {desiredRuleset,newRulesetTemplate}=require('../scripts/apply-repository-governance');
-  const hidden={name:'codex-diagnose',full_name:'jiying2007/codex-diagnose',default_branch:'main',
+  const hidden={name:'codex-pr',full_name:'jiying2007/codex-pr',default_branch:'main',
     private:false,allow_auto_merge:false,delete_branch_on_merge:false};
   assert.throws(()=>desiredRuleset(hidden,newRulesetTemplate(),{repositoryName:hidden.name}),
     error=>/unobservable/.test(error.message)&&/--gh-cli/.test(error.message));

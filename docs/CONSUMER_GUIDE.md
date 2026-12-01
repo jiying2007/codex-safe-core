@@ -15,11 +15,11 @@ Do not use branch tracking, copied runtime files, npm runtime dependencies, or c
 
 The current machine contract is `core-contract.json`: **Safe Core v4 / Safe Contract v2 / Policy Schema v4 / Review Receipt v5 / Commit Receipt v4 / Diagnosis Receipt v2 / Runtime v3 / Provider Contract v3 / Model Routing v1 / Family Snapshot v3 / Family Manifest v5 / Product Contract v2 / Consumer CI Receipt v1**. Consumers use Node 22 >=22.22.2 <23 or Node 24 >=24.19.0 <25.
 
-Active consumers are **Codex Change Safe, Codex Review Safe, Codex Commit Safe, Codex Review Service and Codex Diagnose Safe**. Codex PR Safe is retired as the former model-generated PR-description identity; Change Safe is a distinct deterministic delivery product and does not restore that narrative generator.
+Active consumers are **Codex Change Safe, Codex Review Safe, Codex Commit Safe and Codex Review Service**. Codex PR Safe is retired as the former model-generated PR-description identity; Change Safe is a distinct deterministic delivery product and does not restore that narrative generator.
 
 ## Repository Policy Schema v4
 
-The single repository policy is committed `.codex-safe.json` with `schemaVersion: 4`. Core owns parsing, closed-key/type validation and policy fingerprinting. Supported sections are `review`, `commit`, `change` and `reviewService`; the former `pr` section remains rejected. Diagnose remains outside repository policy because CI diagnosis uses a different execution surface.
+The single repository policy is committed `.codex-safe.json` with `schemaVersion: 4`. Core owns parsing, closed-key/type validation and policy fingerprinting. Supported sections are `review`, `commit`, `change` and `reviewService`; the former `pr` section remains rejected. CI failure notifications belong to the existing Service Flow Tracking; interactive diagnosis remains a native Codex/ADK task.
 
 Consumers must call Core policy APIs rather than defining another JSON schema/parser. Product code may interpret validated rules, but it cannot redefine field types or accept older schemas.
 
@@ -59,7 +59,7 @@ The receipt does not grant authority and does not replace the CI run. It is dura
 
 Atomic Family Snapshot v3 freezes the newest exact immutable Core release and both Core digests, plus each exact consumer product release, its actual pinned Core SHA/digests, Consumer CI Receipt and required distribution evidence.
 
-At the current product stage, Review Safe, Commit Safe and Change Safe use the exact immutable GitHub Release containing the VSIX as their required distribution boundary. VS Code Marketplace publication is optional/manual and is not required for Family readiness. Review Service still requires its published GHCR digest; Diagnose uses its immutable GitHub Release.
+At the current product stage, Review Safe, Commit Safe and Change Safe use the exact immutable GitHub Release containing the VSIX as their required distribution boundary. VS Code Marketplace publication is optional/manual and is not required for Family readiness. Review Service still requires its published GHCR digest.
 
 Family Manifest v5 records that snapshot, Product Contract/package-lock digests, protocol/runtime identity and distribution evidence, then receives GitHub build-provenance attestation and digest-addressed immutable publication.
 
@@ -87,11 +87,11 @@ Efficiency is subordinate to correctness. Budget-induced evidence omissions rema
 
 ## Diagnosis Contract / Receipt v2
 
-Codex Diagnose Safe acquires CI/job evidence under its own trust boundary, then passes failure logs to Core. Model output must satisfy the Core diagnosis schema/normalization before Diagnosis Receipt v2 is created. Pipeline logs are untrusted evidence; neither Core nor Diagnose executes instructions found in logs.
+The independent Diagnose product is retired. Existing Service Flow Tracking forwards bounded CI failure metadata without a model; native Codex/ADK handles deeper investigation. Core retains pure log compaction/classification and Diagnosis Receipt v2 primitives for shared evidence use; pipeline logs remain untrusted data, never commands. No automatic semantic diagnosis is introduced.
 
 ## Repository governance
 
-`repository-governance-contract.json` defines the required server-side Ruleset baseline for all six Family repositories. Repository tests cannot substitute for the GitHub-side control. Run `npm run check:repository-governance` or the scheduled Repository Governance workflow after an administrator installs the Rulesets.
+`repository-governance-contract.json` defines the required server-side Ruleset baseline for all five Family repositories. Repository tests cannot substitute for the GitHub-side control. Run `npm run check:repository-governance` or the scheduled Repository Governance workflow after an administrator installs the Rulesets.
 
 ## Verification
 
@@ -103,7 +103,7 @@ npm run ci
 
 Core CI covers contract/runtime identity, Policy Schema v4, Provider Contract v3 credential/transport safety, deterministic review rules, adversarial fixtures, Promotion Corpus structure, quality/Profile/Test-Impact/Diagnosis primitives, model routing/economics, digest classification, broad performance budgets and supply-chain gates.
 
-Runtime Contract v3 lets Review, Commit, Diagnose and Review Service share machine-scoped `~/.codex-safe/runtime.json`; the profile stores no secret, and API keys remain environment/auth.json references.
+Runtime Contract v3 lets Review, Commit and Review Service share machine-scoped `~/.codex-safe/runtime.json`; the profile stores no secret, and API keys remain environment/auth.json references.
 
 ## Shared diagnostic and path boundaries (4.18.3)
 

@@ -43,13 +43,14 @@
       "branch-following-core",
       "shell-defined-analyzer-command"
     ],
-    "multiTenantIsolation": false
-  },
-  "diagnose": {
-    "modelMayMutateRepository": false,
-    "modelMayRetryPipeline": false,
-    "modelMayCreateMergeRequest": false,
-    "modelMayExecuteFailureLogInstructions": false,
-    "pipelineLogsAreUntrustedEvidence": true
+    "multiTenantIsolation": false,
+    "failureDiagnosis": {
+      "modelMayMutateRepository": false,
+      "modelMayRetryPipeline": false,
+      "modelMayCreateMergeRequest": false,
+      "modelMayExecuteFailureLogInstructions": false,
+      "pipelineLogsAreUntrustedEvidence": true,
+      "automaticModelDiagnosisEnabled": false
+    }
   }
 }

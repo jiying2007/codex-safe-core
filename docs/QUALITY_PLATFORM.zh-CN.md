@@ -1,6 +1,6 @@
 # Quality Platform
 
-Codex Safe Core 4.18.18 / Quality Platform v3 在保持共享确定性质量平台稳定的同时，引入 Finding Claim Contract v1，并保留 Model Routing Contract v1、change-aware Evidence Risk 与唯一 canonical `CI Gate`。Safe Contract v2、Policy Schema v4、Runtime v3 与 Provider Contract v3 继续作为安全边界。
+Codex Safe Core 4.18.19 / Quality Platform v3 在保持共享确定性质量平台稳定的同时，引入 Finding Claim Contract v1，并保留 Model Routing Contract v1、change-aware Evidence Risk 与唯一 canonical `CI Gate`。Safe Contract v2、Policy Schema v4、Runtime v3 与 Provider Contract v3 继续作为安全边界。
 
 Finding 身份采用分层契约，不能互换使用。`stableFindingId` 是本地审查的证据域身份，必须结合 evidence digest 才能用于 resolution suppression；`claimFingerprint` 是远端发布身份，绑定 Controller 派生的代码锚点、category、规范化 root-cause key 与 claim class。任一身份都不能单独授权远端修改，产品还必须证明覆盖完整、快照仍为当前、远端对象属于 Service 且生命周期状态允许。Unknown 或 legacy 身份可以展示，但不能授权复用或解决。
 
@@ -65,7 +65,7 @@ Core Digest Contract v1 分离：
 
 每个 Consumer 仍然固定一个精确、正式发布的 Core SHA。只有两个正式 Core Release 的 `runtimeDigest` 完全相同，旧 pin 才能与较新的 Core 判定为 runtime-compatible；这不是语义 Compatibility Shim，runtime digest 不同始终判 stale。
 
-Product Contract v2 绑定 `safeCoreCommit`、`safeCoreRuntimeDigest` 与 `safeCoreGovernanceDigest`。Runtime 改变必须触发 Consumer patch release；纯 Governance Core Release 不再强制五个字节级相同的产品重新构建和分发。
+Product Contract v2 绑定 `safeCoreCommit`、`safeCoreRuntimeDigest` 与 `safeCoreGovernanceDigest`。Runtime 改变必须触发 Consumer patch release；纯 Governance Core Release 不再强制四个字节级相同的产品重新构建和分发。
 
 ## Consumer CI Receipt v1
 
@@ -85,6 +85,6 @@ Coordinated Family Upgrade 使用两阶段事务，并统一从生命周期感�
 
 ## Repository Governance
 
-`repository-governance-contract.json` 定义六个 Family Repository 唯一 canonical 的服务器侧 GitHub Ruleset Baseline：PR-based changes、唯一 strict required status context `CI Gate`、禁止 deletion / non-fast-forward、最多一个 `pull_request` bypass actor，并要求 repository-native `delete_branch_on_merge`。每个 Repository 仍运行完整产品 CI Matrix；`CI Gate` 使用 `if: always()` 聚合，并在任何声明依赖不是 `success` 时失败。`scripts/verify-repository-ruleset.js` 审计实时 Server State，`scripts/apply-repository-governance.js` 提供 dry-run-first 的管理员修复入口。Core Release Validation、Family Snapshot 与共享 Family Release Guard 都会在该控制缺失或漂移时 fail closed。
+`repository-governance-contract.json` 定义五个 Family Repository 唯一 canonical 的服务器侧 GitHub Ruleset Baseline：PR-based changes、唯一 strict required status context `CI Gate`、禁止 deletion / non-fast-forward、最多一个 `pull_request` bypass actor，并要求 repository-native `delete_branch_on_merge`。每个 Repository 仍运行完整产品 CI Matrix；`CI Gate` 使用 `if: always()` 聚合，并在任何声明依赖不是 `success` 时失败。`scripts/verify-repository-ruleset.js` 审计实时 Server State，`scripts/apply-repository-governance.js` 提供 dry-run-first 的管理员修复入口。Core Release Validation、Family Snapshot 与共享 Family Release Guard 都会在该控制缺失或漂移时 fail closed。
 
 Change Safe 继续是默认 0 model call 的确定性交付产品；统一 Family Model Evidence 不会恢复旧的 Model-generated PR/MR Narrative。

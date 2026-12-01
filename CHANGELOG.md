@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.18.19
+
+- Retire the independent Diagnose consumer and its product-specific repin/distribution/governance scope. Retain shared diagnosis primitives and security boundaries; local investigation uses native Codex and ADK, and CI failure notifications use existing Service Flow Tracking. Do not introduce automatic model diagnosis without a demonstrated operational requirement. Governance-only candidate; released Core runtime identity is unchanged.
+
 ## 4.18.18
 
 - Retire Codex Debug Safe as an independent Family product. Remove its development consumer, governance target and active-product admission; keep the five existing active consumers and their safety/runtime contracts unchanged. This is a governance-only Core release; the runtime digest must remain identical.

@@ -17,12 +17,6 @@
       "contractPath": "product-contract.json"
     },
     {
-      "name": "Codex Diagnose Safe",
-      "path": "codex-diagnose",
-      "safeCorePath": "src/codex-safe-core",
-      "contractPath": "product-contract.json"
-    },
-    {
       "name": "Codex Review Safe",
       "path": "codex-review",
       "safeCorePath": "src/codex-safe-core",
