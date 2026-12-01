@@ -10,7 +10,8 @@ Codex Safe Core 是 Codex Safe Family 唯一的**安全运行时与协议核心*
 | [Codex Commit Safe](https://github.com/jiying2007/codex-commit) | 生成并校验 Conventional Commit Message |
 | [Codex Change Safe](https://github.com/jiying2007/codex-pr) | GitHub/GitLab 交付授权与 Merge Readiness |
 | [Codex Review Service](https://github.com/jiying2007/codex-review-service) | 服务端 GitLab MR 审查、发布、门禁与审计 |
-| [Codex Diagnose Safe](https://github.com/jiying2007/codex-diagnose) | 对 CI/Build/Test 失败做有界诊断并生成 Diagnosis Receipt v2 |
+
+**Codex Debug Safe 与 Codex Diagnose Safe 已退出独立 Family 产品定位。** 本地交互式诊断、修复使用原生 Codex 与 ADK；CI 失败通知复用 Review Service 的现有 Flow Tracking。Core 保留共享诊断原语，本次不启用自动语义诊断。
 
 **Codex PR Safe 已退役。** 旧的模型生成 PR 描述产品不会恢复。**Codex Change Safe** 是确定性后继产品，默认**模型调用为 0**。
 
@@ -53,7 +54,7 @@ Product Contract v2 绑定 `safeCoreCommit`、`safeCoreRuntimeDigest` 与 `safeC
 
 ## Runtime / Provider Contract v3
 
-Review、Commit、Diagnose、Review Service 可以共享机器级 `~/.codex-safe/runtime.json`。解析顺序是产品 Override → Family Runtime → 用户 Codex Config → 内置 OpenAI；仓库内 Codex 配置绝不参与 Provider Routing。
+Review、Commit、Review Service 可以共享机器级 `~/.codex-safe/runtime.json`。解析顺序是产品 Override → Family Runtime → 用户 Codex Config → 内置 OpenAI；仓库内 Codex 配置绝不参与 Provider Routing。
 
 Compatible Provider 使用 Secret-by-reference 的 `credentialSource=auto|env|auth-json`。Secret 只注入 Codex 子进程环境，不进入 argv、Settings、Receipt 或诊断日志。HTTPS 为首选；机器所有的私网 HTTP 只能在有界 Transport Contract 下继承，并必须明确显示明文风险。
 
@@ -94,7 +95,7 @@ Family Registry v1 定义活跃 Topology。Family Snapshot v3 冻结：
 - Consumer CI Receipt v1；
 - 该产品当前阶段要求的 Distribution Boundary。
 
-当前阶段，**Review Safe、Commit Safe、Change Safe 以各自 exact immutable GitHub Release 作为 VSIX 的必需分发边界**。VS Code Marketplace 仅作为可选、人工发布通道；它不参与 Family Readiness，也不要求正常 Family Release 闭环必须配置 `VSCE_PAT`。Review Service 仍要求已发布的 GHCR Digest，Diagnose 仍以 immutable GitHub Release 为分发边界。
+当前阶段，**Review Safe、Commit Safe、Change Safe 以各自 exact immutable GitHub Release 作为 VSIX 的必需分发边界**。VS Code Marketplace 仅作为可选、人工发布通道；它不参与 Family Readiness，也不要求正常 Family Release 闭环必须配置 `VSCE_PAT`。Review Service 仍要求已发布的 GHCR Digest。
 
 Family Manifest v5 绑定 Snapshot、Product Contract/package-lock Digest、Protocol/Runtime Identity 与 Distribution Evidence，再执行 GitHub build-provenance attestation 和 digest-addressed immutable publication。
 
@@ -108,7 +109,7 @@ VS Code SCM 一级顺序固定为 **Review → Commit → Change**。`family-ui-
 
 ## Repository Governance
 
-`repository-governance-contract.json` 定义六个 Family Repository 的服务器侧 GitHub Ruleset Baseline：PR-based changes、strict required checks、Review Requirement、禁止 deletion/non-fast-forward、限制 bypass。`scripts/verify-repository-ruleset.js` 审计 GitHub Live State；仓库内测试不能替代服务器侧门禁。
+`repository-governance-contract.json` 定义五个 Family Repository 的服务器侧 GitHub Ruleset Baseline：PR-based changes、strict required checks、Review Requirement、禁止 deletion/non-fast-forward、限制 bypass。`scripts/verify-repository-ruleset.js` 审计 GitHub Live State；仓库内测试不能替代服务器侧门禁。
 
 ## Supply Chain
 

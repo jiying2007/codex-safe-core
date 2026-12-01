@@ -10,7 +10,8 @@ Codex Safe Core is the **single canonical safety/runtime and protocol core** for
 | [Codex Commit Safe](https://github.com/jiying2007/codex-commit) | Generate validated Conventional Commit messages |
 | [Codex Change Safe](https://github.com/jiying2007/codex-pr) | GitHub/GitLab delivery authorization and merge readiness |
 | [Codex Review Service](https://github.com/jiying2007/codex-review-service) | Server-side GitLab MR review, publication, gating and audit |
-| [Codex Diagnose Safe](https://github.com/jiying2007/codex-diagnose) | Bounded CI/build/test failure diagnosis with Diagnosis Receipt v2 |
+
+**Codex Debug Safe and Codex Diagnose Safe are retired as independent Family product identities.** Use native Codex and ADK for interactive investigation, and the existing Review Service Flow Tracking for deterministic CI failure notifications. Shared diagnosis primitives remain available in Core; automatic semantic CI diagnosis is not enabled by this change.
 
 **Codex PR Safe is retired.** The former model-generated PR-description product is not restored. **Codex Change Safe** is the deterministic successor and uses **zero model calls** by default.
 
@@ -53,7 +54,7 @@ Product Contract v2 binds `safeCoreCommit`, `safeCoreRuntimeDigest` and `safeCor
 
 ## Runtime / Provider Contract v3
 
-Review, Commit, Diagnose and Review Service can share machine-scoped `~/.codex-safe/runtime.json`. Resolution is product override → Family Runtime → user Codex config → built-in OpenAI. Repository-local Codex configuration is never inherited for provider routing.
+Review, Commit and Review Service can share machine-scoped `~/.codex-safe/runtime.json`. Resolution is product override → Family Runtime → user Codex config → built-in OpenAI. Repository-local Codex configuration is never inherited for provider routing.
 
 Compatible providers use secret-by-reference `credentialSource=auto|env|auth-json`; secrets are injected only into the child Codex environment and never appear in argv, settings, receipts or diagnostics. HTTPS is preferred. Machine-owned private-network HTTP can be inherited only under the bounded transport contract and remains visibly marked as plaintext.
 
@@ -94,7 +95,7 @@ Family Registry v1 defines the active topology. Family Snapshot v3 freezes:
 - its Consumer CI Receipt v1;
 - the required distribution boundary for that product.
 
-At the current product stage, **Review Safe, Commit Safe and Change Safe use their exact immutable GitHub Release as the required VSIX distribution boundary**. VS Code Marketplace publication is optional and manual; it is not a Family readiness requirement and does not require `VSCE_PAT` for normal Family release closure. Review Service still requires its released GHCR digest, and Diagnose uses its immutable GitHub Release.
+At the current product stage, **Review Safe, Commit Safe and Change Safe use their exact immutable GitHub Release as the required VSIX distribution boundary**. VS Code Marketplace publication is optional and manual; it is not a Family readiness requirement and does not require `VSCE_PAT` for normal Family release closure. Review Service still requires its released GHCR digest.
 
 Family Manifest v5 binds that snapshot, Product Contract/package-lock digests, protocol/runtime identity and distribution evidence, then receives GitHub build-provenance attestation and immutable digest-addressed publication.
 
@@ -108,7 +109,7 @@ The canonical VS Code SCM primary sequence is **Review → Commit → Change**. 
 
 ## Repository governance
 
-`repository-governance-contract.json` defines the server-side GitHub Ruleset baseline for all six Family repositories: PR-based changes, strict required checks, review requirements, deletion/non-fast-forward protection and bounded bypass. `scripts/verify-repository-ruleset.js` audits the live GitHub state. Repository tests cannot substitute for server-side enforcement.
+`repository-governance-contract.json` defines the server-side GitHub Ruleset baseline for all five Family repositories: PR-based changes, strict required checks, review requirements, deletion/non-fast-forward protection and bounded bypass. `scripts/verify-repository-ruleset.js` audits the live GitHub state. Repository tests cannot substitute for server-side enforcement.
 
 ## Supply chain
 

@@ -22,7 +22,7 @@ Active products own their domain orchestration:
 - **Commit Safe:** Commit Message generation, scope/style behavior and Commit Receipt binding;
 - **Change Safe:** source/target topology, GitHub/GitLab providers, native SCM policy discovery, PR/MR mutations, Merge Readiness, Delivery Authorization and Change Receipt v1;
 - **Review Service:** GitLab webhook/provider semantics, durable queue/outbox, MR review publication/gating/audit;
-- **Diagnose Safe:** CI evidence acquisition, diagnosis orchestration and publication.
+- **Review Service Flow Tracking:** deterministic CI failure notifications; no automatic semantic diagnosis is enabled. Interactive investigation belongs to native Codex/ADK; shared diagnosis primitives remain in Core without an independent product.
 
 No product may reimplement Core-owned Process/Codex/Policy/Receipt/Review-Evidence primitives. Conversely, provider APIs, SQLite/outbox, notifications, deployment and SCM side effects must not move into Core.
 
@@ -33,7 +33,7 @@ No product may reimplement Core-owned Process/Codex/Policy/Receipt/Review-Eviden
 The current line is machine-owned by `core-contract.json`; the block below is generated and verified by `scripts/current-contract-block.js` / `scripts/verify-current-docs.js`:
 
 <!-- GENERATED:CORE-CONTRACT:START -->
-- Core 4.18.18 / Safe Core v4
+- Core 4.18.19 / Safe Core v4
 - Safe Contract v2 / Policy Schema v4
 - Review Receipt v5 / Commit Receipt v4 / Diagnosis Receipt v2
 - Review / Commit / Diagnose Prompt Contract v1

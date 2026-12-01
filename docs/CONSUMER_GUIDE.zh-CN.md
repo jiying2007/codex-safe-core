@@ -15,11 +15,11 @@ git -C src/codex-safe-core rev-parse HEAD
 
 当前机器契约由 `core-contract.json` 管理：**Safe Core v4 / Safe Contract v2 / Policy Schema v4 / Review Receipt v5 / Commit Receipt v4 / Diagnosis Receipt v2 / Runtime v3 / Provider Contract v3 / Model Routing v1 / Family Snapshot v3 / Family Manifest v5 / Product Contract v2 / Consumer CI Receipt v1**。Consumer 只支持 Node 22 >=22.22.2 <23 或 Node 24 >=24.19.0 <25。
 
-当前五个活跃 Consumer 是 **Codex Change Safe、Codex Review Safe、Codex Commit Safe、Codex Review Service、Codex Diagnose Safe**。Codex PR Safe 仅作为旧的模型生成 PR 描述身份退役；Change Safe 是独立的确定性交付产品，不恢复旧 Narrative Generator。
+当前四个活跃 Consumer 是 **Codex Change Safe、Codex Review Safe、Codex Commit Safe、Codex Review Service**。Codex PR Safe 仅作为旧的模型生成 PR 描述身份退役；Change Safe 是独立的确定性交付产品，不恢复旧 Narrative Generator。
 
 ## Repository Policy Schema v4
 
-仓库策略唯一入口是 committed `.codex-safe.json`，必须使用 `schemaVersion: 4`。Core 统一拥有解析、闭合字段/类型校验和 Policy fingerprint。支持 `review`、`commit`、`change`、`reviewService`；原 `pr` section 继续拒绝。Diagnose 因 CI Diagnosis 使用不同执行表面，不进入 Repository Policy。
+仓库策略唯一入口是 committed `.codex-safe.json`，必须使用 `schemaVersion: 4`。Core 统一拥有解析、闭合字段/类型校验和 Policy fingerprint。支持 `review`、`commit`、`change`、`reviewService`；原 `pr` section 继续拒绝。CI 失败通知由现有 Service Flow Tracking 负责，交互诊断由原生 Codex/ADK 完成。
 
 Consumer 必须调用 Core Policy API，不能再定义第二套 JSON Schema/parser。产品可以解释经过校验的 Rule，但不能重定义字段类型，也不能接受旧 Schema。
 
@@ -59,7 +59,7 @@ Receipt 不授予新 Authority，也不替代真实 CI；它只是“该 Release
 
 Atomic Family Snapshot v3 冻结最新 exact immutable Core Release 与两个 Core Digest，同时冻结每个 exact Consumer Product Release、其实际 pinned Core SHA/digests、Consumer CI Receipt 与所需 Distribution Evidence。
 
-当前阶段，Review Safe、Commit Safe、Change Safe 以包含 VSIX 的 exact immutable GitHub Release 作为必需 Distribution Boundary。VS Code Marketplace 仅保留为可选/人工发布通道，不参与 Family Readiness。Review Service 继续要求已发布 GHCR Digest；Diagnose 继续使用 immutable GitHub Release。
+当前阶段，Review Safe、Commit Safe、Change Safe 以包含 VSIX 的 exact immutable GitHub Release 作为必需 Distribution Boundary。VS Code Marketplace 仅保留为可选/人工发布通道，不参与 Family Readiness。Review Service 继续要求已发布 GHCR Digest。
 
 Family Manifest v5 记录 Snapshot、Product Contract/package-lock Digest、Protocol/Runtime Identity 与 Distribution Evidence，然后执行 GitHub build-provenance attestation，并按 digest-addressed immutable Release 发布。
 
@@ -87,11 +87,11 @@ Core 统一拥有 Model Routing Contract v1、Machine Registry Validation、cano
 
 ## Diagnosis Contract / Receipt v2
 
-Codex Diagnose Safe 在自身 Trust Boundary 获取 CI/Job Evidence，再把 Failure Log 交给 Core。模型输出必须经过 Core Schema/Normalization 后才可创建 Diagnosis Receipt v2。Pipeline Log 是不可信 Evidence，Core 与 Diagnose 都不会执行日志里的指令。
+独立 Diagnose 产品退出。现有 Service Flow Tracking 使用有界 CI 失败元数据，不调用模型；深入排障使用原生 Codex/ADK。Core 保留纯日志压缩、分类和 Diagnosis Receipt v2 共享证据原语；Pipeline Log 仍是不可信数据，不是可执行指令。本次不新增自动语义诊断。
 
 ## Repository Governance
 
-`repository-governance-contract.json` 定义六个 Family Repository 的服务器侧 Ruleset Baseline。仓库内测试不能替代 GitHub 服务器控制。管理员安装 Ruleset 后，运行 `npm run check:repository-governance` 或定时 Repository Governance Workflow 验证。
+`repository-governance-contract.json` 定义五个 Family Repository 的服务器侧 Ruleset Baseline。仓库内测试不能替代 GitHub 服务器控制。管理员安装 Ruleset 后，运行 `npm run check:repository-governance` 或定时 Repository Governance Workflow 验证。
 
 ## 验证
 
@@ -103,7 +103,7 @@ npm run ci
 
 Core CI 覆盖 Contract/Runtime Identity、Policy Schema v4、Provider Contract v3 Credential/Transport Safety、确定性 Review Rule、Adversarial Fixture、Promotion Corpus 结构、Quality/Profile/Test-Impact/Diagnosis Primitive、Model Routing/Economics、Digest Classification、性能预算与供应链门禁。
 
-Runtime Contract v3 允许 Review、Commit、Diagnose 与 Review Service 共享机器级 `~/.codex-safe/runtime.json`；该文件不保存 Secret，API Key 仍来自环境变量或 Codex `auth.json`。
+Runtime Contract v3 允许 Review、Commit 与 Review Service 共享机器级 `~/.codex-safe/runtime.json`；该文件不保存 Secret，API Key 仍来自环境变量或 Codex `auth.json`。
 
 ## 共享诊断与路径边界（4.18.3）
 
