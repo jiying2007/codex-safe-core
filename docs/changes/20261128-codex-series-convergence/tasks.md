@@ -1,5 +1,7 @@
 # Codex 全系列终态收敛｜SDD 实施计划
 
+> **2026-12-01 产品决策补充（现行）**：独立 Codex Diagnose Safe 同步退役，Family 收敛为 Core + Review/Commit/Change/Review Service 四个正式消费者。现有 Service Flow Tracking 保留零模型 Pipeline/Job 失败通知；本地深入调查交给原生 Codex/ADK；Core 保留已发布纯诊断原语及不可信证据边界。不在没有真实需求/预算证据时新增 L2 自动模型诊断。原 T04/T10 的独立产品后续工作取消，不冒充已验证；历史安全修复和发行保留。退役候选与真实主机调用清查、实际迁移、最终归档分开；尚未验证的生产依赖不得宣称关闭。
+
 > **2026-12-01 产品决策更新（现行）**：独立 Codex Debug Safe 全面退役，不再晋级、配置模型凭证或发行。下方有关 Debug 的历史基线、试验与已发生修复仅作可追溯记录；原 R10/R11、T05/T21–T24、V05/V12 的独立产品门禁取消，替换为现有 ADK 系统化调试／离线证据方法的复用与退役验证。其他产品验收条件不变，G4 改为退役与资产收敛；不将未跑的现场或模型评测计为通过。
 
 状态：IN PROGRESS。G0/G1 有已合并实现，G2 外部语料仅形成 development 快照，G3 模型竞争尚未执行，G4–G6 仍需真实现场与生产证据。任务号长期稳定；每条交付需要需求、代码/删除、测试和结果引用；已有实现先验证、禁止重复建设。详见 [需求](requirements.md)、[设计](design.md)、[验收](verification.md)。
@@ -18,7 +20,7 @@
   2026-11-29：Change v5.4.23 已实际不可变发行并通过 Release Integrity（T11）；包含 #81/#82 的真实 GitLab CE 版本矩阵通过，不将服务端原子最终 ref fence 或现场并发验收标为完成。
 - [ ] T03 | Core、Commit、Review、Service | R01/R02 | V03 | T01：复核已合并 binary metadata 修复；用真实 Git 仓生成大 BIN、无扩展、rename/delete、quoted paths、LFS、attributes、混合巨大 hunk、无匹配 inventory；仅修复真实缺口并保证 bounded acquisition/fingerprint；不重新发送二进制。交付跨消费者契约回归。
   实际交付：Core #151 / 4.18.16 保留 rename/copy 两端二进制分类、属性强制文本和 quoted path 回归；Commit #160、Review #149 的 native staged Git 及零模型/受控输入回归；Service #179 同时封闭 provider diff、supplementary impact/context、classic raw-file fallback 的二进制旁路。Core #153 保留上述边界并消除重复解析分配；所有修复进入 T11 的 4.18.17 正式消费者版本，PR 和 main CI 成功。仍需以完整 V03 证据核对 acquisition/fingerprint 的全部边界及真实安装链，不因当前几个回归通过而关闭 T03。
-- [ ] T04 | Diagnose | R01/R09 | V04 | T01：复现 Artifact redirect 目的地策略；在有界 HTTP 客户端增加必要 allowlist/连接校验和合法内网正控；测试跨域凭据、代理、DNS、循环及限额，不新增通用下载服务。
+- **取消（独立产品退役）** T04 | Diagnose | R01/R09 | V04 | T01：复现 Artifact redirect 目的地策略；在有界 HTTP 客户端增加必要 allowlist/连接校验和合法内网正控；测试跨域凭据、代理、DNS、循环及限额，不新增通用下载服务。
   补充实证（2026-11-28）：[Diagnose #51](https://github.com/jiying2007/codex-diagnose/pull/51) 关闭响应读取预算/取消资源缺口：非法预算在网络前拒绝、声明长度及流式超限取消、移除无界 arrayBuffer fallback；head `5a1d17297956a205f9456cbbc17171832d9bb800` 的 CI `46135136676` 13 项检查成功；squash main `ca4e749d4ad4207cf3dbfc3d912c11a8ce3ad7b0`，main CI `46152654273` success。Release `46152653922` 的 publish job skipped。保留 exact-origin 白名单；DNS/代理连接约束及授权内网 smoke 未完成，T04 保持开放。
   2026-11-29：[Diagnose #52](https://github.com/jiying2007/codex-diagnose/pull/52) 分页完整性修复已合并，main `6f56b385d1d4cede3a50a029c7285b8653031874`；PR CI `46162977735` success，main `46163516592` success，v1.5.14 正式发行包含 #51/#52。通知响应 reader 的重复无界 fallback 尚未修复；仍需 DNS/代理实际边界、授权内网验证。
   2026-11-30：[Diagnose #55](https://github.com/jiying2007/codex-diagnose/pull/55) 修复通知响应 reader 的无界 `response.text()` fallback，复用 GitLab 已有 bounded stream reader；声明/流式超限取消，无法流式读取时 fail-closed。PR exact HEAD `bbbb3bd9eb53a9158ba69afdcc7d1bfd64b9e769` CI `46333517287` 全矩阵成功；merge main `efc67a48755e9976297b07b413f292c12685a772` CI `46333729776` success；immutable Diagnose v1.5.15 四资产 release 与独立 Integrity `46333939388` success。T04 仍需 DNS/proxy 连接边界及授权内网 smoke。
@@ -34,7 +36,7 @@
 - [ ] T07 | Core | R01/R14 | V07 | G0：生成一次真实调用方/导出/契约/脚本引用清单，区分 runtime vs governance；对无用字段/符号/重复 wrapper 做小批删除，不搬进 Core 任何 provider、DB、UI、通知；保留 exact pin 和现有运行安全。
 - [ ] T08 | Commit | R02/R03 | V08 | T03/T07：binary/generated-only 保守零模型、明确可判定简单变更；复杂 staged diff 一次模型，上下文预算、重入、HEAD/index 校验；保持 SCM-only 与 provenance。使用真实 Git fixture 验证零/一调用及信息不捏造。
 - [ ] T09 | Review、Service、Core | R04/R14 | V09 | T03/T07：对比本地/service 已有 review planner、evidence validation、risk routing/coverage 重复实现，只抽取真实重复的纯函数和数据约束；保留 snapshot 获取/发布归属；用同一 immutable fixture 比较两端语义，不强求异种快照身份相等。
-- [ ] T10 | Diagnose | R09/R14 | V04/V07 | T04/T07：已知可机械判断基础设施错误零模型、复杂情况有界一次调用；复用公共 parser/预算；删除多余 wrapper 只在无消费者且有真实回归时。
+- **取消（独立产品退役）** T10 | Diagnose | R09/R14 | V04/V07 | T04/T07：已知可机械判断基础设施错误零模型、复杂情况有界一次调用；复用公共 parser/预算；删除多余 wrapper 只在无消费者且有真实回归时。
 - [x] T11 | Safe 族 | R14/R16 | V07/V15 | T07–T10：沿用 Core runtimeDigest/governanceDigest 和既有 Family release admission；runtime 有语义变化才按当前契约正式发布并 repin，文档/治理等价不强迫相同 runtime 重发。消费者分别 CI、exact SHA 和发布校验，不创建新版本家族。
   证据：六个消费者均已绑定同一 Safe Core 4.18.15 exact SHA `779afbd6982d6271942301e6f59656b50ff7e3cb`，runtime digest `9331f48aa1e943293a5d89371df68bb3d688937cf62c5b90442bdca5c128e39d`、governance digest `1c0b66ac5fba925888bcec52210f8d000ad78ea026bef26afe97234453151dd8` 一致；当前产品版本分别 Commit 4.6.15、Review 4.8.19、PR 5.4.21、Diagnose 1.5.12、Service 8.0.4、Debug 0.1.18。Commit #158、Review #146、Diagnose #50、Service #172、Change #80、Debug #64 均已合并，六个对应 CI Gate 成功；Commit/Review/PR/Diagnose/Service 的 immutable Release Integrity 也成功。Service main CI run `46102380101` 已验证 GitLab CE 14.6.1/17.11.7/19.3.0 provider E2E、Ubuntu/Windows fault injection、migration portability 与 recovery gate 全部成功；v8.0.4 immutable release + independent integrity 成功。随后 Core #141、Commit #159、Review #147、Service #177 进一步将 CodeQL action family 统一到 v4.39.5、Dependency Review 更新到 v5.0.1、Scorecard 更新到 v2.6.0，并将 CodeQL action Dependabot 更新分组；四仓精确 PR CI 均通过。合并后 Core main CI `46122489225`、Commit main CI `46122701411`、Review main CI `46122706664`、Service main CI `46123107314` 全部成功；Service 最新主线再次通过三版本 GitLab CE E2E、双平台 fault injection、Linux/macOS/Windows × Node 22/24 migration portability、recovery、Docker、CodeQL 与 CI Gate。Service 此次仅 workflow/依赖变化，无新产品版本发布。Debug 0.1.18 仍是 development，不宣称发布或 promotion。
   最新交付证据（2026-11-30，替代上段历史当前版本）：
@@ -99,7 +101,7 @@
 - [ ] T31 | Service | R08 | V06/V15 | T06/T20：用实际获授权的两个 GitLab 信任域、多个仓库，执行命名 ingress、重启/断网/乱序/429/状态发布中断、独立预算及恢复；统一入口只读展示；保留真实实例结果（公开记录脱敏）。
   最新 Service v8.0.6（DB12/Config8，Core 4.18.17）已完成 T11 的真实 hosted qualification、immutable release 及 integrity。Family Snapshot V3 记录 OCI index `sha256:3ca2264bff7a93f68b621477d6e8d22cb1de00d3a014701be48ef878aa36aa73`，GHCR distribution ready。真实双 GitLab 主机、独立 credentials/webhooks、数据库备份迁移回滚及原子 final-ref fence 仍未完成。
   进度：Service 当前 product `8.0.4` / DB12 / Config8，绑定 Core 4.18.15。合并 main `32258bcbd8f1adff88321cbd9f036bdb28be1a79` 的 push CI run `46102380101` 已通过 GitLab CE 14.6.1/17.11.7/19.3.0 provider E2E、Ubuntu/Windows fault-injection、recovery、Linux/macOS/Windows × Node 22/24 migration portability、双架构 Docker smoke、CodeQL、dependency audit 与 Family Release Guard。v8.0.4 immutable release run `46102379849` 发布成功，OCI index digest `sha256:a8230d73a7ab146ac504e852486a2374ebbf7b56576b218d2828735634233a6e`；独立 Release Integrity run `46103397500` 验证所有资产成功。后续 Service #177 将 CodeQL 三组件统一到 v4.39.5，合并 main `0ac13fb7103d3081502c89115cdd0d69ef54c5a4`；新 main CI `46123107314` 再次完整通过三版本 GitLab CE E2E、双平台 fault injection、跨 OS/Node migration portability、recovery、Docker、CodeQL 与 CI Gate。上述关闭 hosted matrix/fault-injection/migration CI 缺口，但两个真实 GitLab trust domains、真实 credentials/webhooks、管理主机的 SQLite 备份/迁移/回滚现场仍未验证。独立最终-ref 原子 fence 仍未实现或证实，跟踪于 Service #114；在该保证缺失前必须保持 `mergeAuthorized=false`、`refTransactionBound=false`，bot 不得 Required 或拥有 Merge/Approve 权限。
-- [ ] T32 | Safe 族 | R01–R11/R14/R16 | V03/V08/V09/V12/V15 | T20/T31/Debug退役验收：本地 staged→Review→Commit→用户实际提交→Change→MR/CI→Service→Diagnose；交互调试走原生 Codex/ADK 的适用真实工作流验证；覆盖 Windows/Linux/Remote SSH、固件 BIN、源码及嵌入式故障。按产品现有发布渠道核对真实产物、签名和 installed smoke，现场不可用不报通过。
+- [ ] T32 | Safe 族 | R01–R11/R14/R16 | V03/V08/V09/V12/V15 | T20/T31/Debug退役验收：本地 staged→Review→Commit→用户实际提交→Change→MR/CI→Service 的 Flow Tracking；交互调试走原生 Codex/ADK 的适用真实工作流验证；覆盖 Windows/Linux/Remote SSH、固件 BIN、源码及嵌入式故障。按产品现有发布渠道核对真实产物、签名和 installed smoke，现场不可用不报通过。
   注：G6 仍须真实安装/现场联合执行；Family Manifest 的发布资产资格不替代此验收。
 - [ ] T33 | TUI/codex | R12/R13/R16 | V13/V14/V15 | T27/T29：在真实跨主机、业务事项多仓联调中验证会话定位、原生续接、资产升级/回滚、飞书控制与实际证据回写；只在真实授权范围内执行。
 - [ ] T34 | 全系列 | R01–R16 | V01–V16 | T31–T33/T30：独立只读收敛审查，按需求逐条验收，记录 exact main/产物/CI/模型/现场证据、剩余风险/未验证；无不明/失败的必选项才声明全系列完成，非必选项明确由责任人接受。结束后提交完成/归档记录，停止重复巡检和计划重写。
@@ -110,7 +112,13 @@
 
 
 ### G4 退役退出条件（现行）
-- [ ] 核验 Core 注册、治理、活跃产品校验、发版和 CI 只包含 Core + 五个正式产品；确认 runtimeDigest 不变。
+- [ ] 核验 Core 注册、治理、活跃产品校验、发版和 CI 只包含 Core + 四个正式产品；确认 runtimeDigest 不变。
 - [ ] 将仍有收益的确定性符号身份及故障复现约束吸收到已有 ADK Skill，保留独立正反例与历史来源；不创建第二个调试引擎。
 - [ ] 停止独立 Debug 运行、打包、模型评测、晋级和发行入口；历史 Git 数据保留为只读档案，不进入 Family 任务。
 - [ ] 核验无运行中的 Debug 模型/发布任务、无正式产品依赖；实际归档后再关闭该退出项。用户现场调试、TUI 与 Service 实机资格保持单独验收。
+
+### Diagnose 独立产品退役退出条件
+- [ ] 四个活跃消费者的 registry、workspace、边界扫描、版本与发行治理统一；拒绝 Debug/Diagnose 活跃身份。
+- [ ] 复用 Service 既有零模型 Flow Tracking 和 ADK，不新增独立服务；如果确有生产语义归因依赖，先迁移或明确停止该依赖。
+- [ ] 清查本地 CLI、systemd/cron、私有 CI、远端主机调用；历史发行保留，不自动删除用户数据或配置。
+- [ ] 退役树无 CLI/模型/发行入口，CI 通过，确认生产切换及仓库归档；TUI、Service 现场门禁不变。

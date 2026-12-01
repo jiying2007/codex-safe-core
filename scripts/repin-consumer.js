@@ -16,7 +16,6 @@ const CURRENT_STATE_DOCS=[
   'docs/DEPLOYMENT.md','docs/DEPLOYMENT.zh-CN.md','OPERATIONS.md','ARCHITECTURE.md',
   'deploy/docker/compose.yaml'
 ];
-const CURRENT_CONTRACT_TESTS=['test/input-manifest-contract.test.js'];
 
 function isSha(value){return /^[0-9a-f]{40}$/i.test(String(value||''));}
 function readRepositoryFile(file,{allowMissing=false}={}){
@@ -151,7 +150,6 @@ function syncCurrentIdentityText(text,{oldSha,newSha,oldVersion,newVersion,oldPr
   if(oldProductVersion&&newProductVersion&&oldProductVersion!==newProductVersion)out=out.replace(new RegExp(`\\b${esc(oldProductVersion)}\\b`,'g'),newProductVersion);
   return out;
 }
-function syncContractTestText(text,{oldVersion,newVersion}){if(!oldVersion||!newVersion||oldVersion===newVersion)return String(text);return String(text).replace(new RegExp(`(contract\\.safeCoreVersion\\s*,\\s*['"])${esc(oldVersion)}(['"])`,'g'),`$1${newVersion}$2`);}
 function updatePackageVersion(root,newProductVersion){
   const pkgPath=path.join(root,'package.json'),previousPackage=readRepositoryFile(pkgPath),pkg=JSON.parse(previousPackage.text);
   const lockPath=path.join(root,'package-lock.json'),previousLock=readRepositoryFile(lockPath,{allowMissing:true}),lock=previousLock===null?null:JSON.parse(previousLock.text);
@@ -194,8 +192,8 @@ function repinConsumer(rootArg,shaArg,{bumpProduct=true,exactPin=false}={}){
   if(oldProduct){const value={...oldProduct,productContractVersion:coreContract.productContractVersion,safeCoreCommit:sha,safeCoreVersion:newVersion,safeCoreRuntimeDigest:newDigests.runtimeDigest,safeCoreGovernanceDigest:newDigests.governanceDigest,safeCoreMajorVersion:coreContract.safeCoreMajorVersion,safeContractVersion:coreContract.safeContractVersion,policySchemaVersion:coreContract.policySchemaVersion,minimumNodeVersion:coreContract.minimumNodeVersion,canonicalNodeVersion:coreContract.canonicalNodeVersion,supportedNodeMajors:coreContract.supportedNodeMajors,productVersion:newProductVersion};for(const key of ['reviewReceiptVersion','commitReceiptVersion','diagnosisReceiptVersion','judgmentLifecycleVersion','findingClaimVersion','codexRuntimeVersion','providerContractVersion','modelRoutingContractVersion','modelRegistryVersion','modelLineageVersion','modelEconomicsVersion','tokenCalibrationStoreVersion'])if(key in oldProduct||key in coreContract)value[key]=coreContract[key];syncProductVersionAliases(value,newProductVersion);writeRepositoryFile(productPath,JSON.stringify(value,null,2)+'\n',previousProduct);}
   writeChangelogPlan(changelogPlan);
   const docsGenerator=path.join(root,'scripts','generate-contract-docs.js');if(fs.existsSync(docsGenerator))execFileSync(process.execPath,[docsGenerator],{cwd:root,stdio:'inherit'});
-  for(const relative of CURRENT_STATE_DOCS)replaceFile(relative,text=>syncCurrentIdentityText(text,{oldSha,newSha:sha,oldVersion,newVersion,oldProductVersion,newProductVersion}));for(const relative of CURRENT_CONTRACT_TESTS)replaceFile(relative,text=>syncContractTestText(text,{oldVersion,newVersion}));
+  for(const relative of CURRENT_STATE_DOCS)replaceFile(relative,text=>syncCurrentIdentityText(text,{oldSha,newSha:sha,oldVersion,newVersion,oldProductVersion,newProductVersion}));
   console.log(`consumer repinned to ${sha} (Core ${newVersion}, runtime ${newDigests.runtimeDigest}, product ${oldProductVersion} -> ${newProductVersion}): ${root}`);return{sha,version:newVersion,oldSha,oldVersion,oldProductVersion,newProductVersion,runtimeChanged,skipped:false,runtimeDigest:newDigests.runtimeDigest,governanceDigest:newDigests.governanceDigest};
 }
 if(require.main===module){const args=process.argv.slice(2),exactPin=args.includes('--exact-pin'),noProductBump=args.includes('--no-product-bump'),values=args.filter(value=>!['--exact-pin','--no-product-bump'].includes(value));repinConsumer(values[0],values[1],{bumpProduct:!noProductBump,exactPin});}
-module.exports={CURRENT_CONTRACT_TESTS,CURRENT_STATE_DOCS,bumpPatch,prependChangelog,readOptionalText,repinConsumer,shouldSkipRuntimeEquivalentRepin,syncContractTestText,syncCurrentIdentityText,syncProductVersionAliases,syncReusableWorkflowPins,syncVerifierText,updatePackageVersion};
+module.exports={CURRENT_STATE_DOCS,bumpPatch,prependChangelog,readOptionalText,repinConsumer,shouldSkipRuntimeEquivalentRepin,syncCurrentIdentityText,syncProductVersionAliases,syncReusableWorkflowPins,syncVerifierText,updatePackageVersion};
