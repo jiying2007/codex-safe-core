@@ -128,3 +128,16 @@ test('Core release reader rejects injected credentials with CRLF and refuses dea
     token:'',clock:()=>now,totalMs:2,transport:async()=>({status:503,headers:{},body:''}),
     sleep:async ms=>{now+=ms;}}),/retry-deferred/);
 });
+
+
+test('retired Debug is absent from Family enumeration and cannot qualify as an active product',()=>{
+  const {CONSUMERS,ALL_CONSUMERS,DEVELOPMENT_CONSUMERS}=require('../scripts/family-release-state');
+  const expected=['codex-pr','codex-commit','codex-review','codex-review-service','codex-diagnose'];
+  assert.deepEqual(new Set(CONSUMERS),new Set(expected));
+  assert.deepEqual(new Set(ALL_CONSUMERS),new Set(expected));
+  assert.deepEqual(DEVELOPMENT_CONSUMERS,[]);
+  assert.equal(Object.hasOwn(registry.consumers,'codex-debug'),false);
+  const {dir,pin}=productFixture('codex-debug-safe');
+  try{assert.throws(()=>verifyProductContract(dir,pin,'codex-debug-safe'),/retired active consumer/);}
+  finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

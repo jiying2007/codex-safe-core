@@ -7,8 +7,7 @@
     "codex-commit",
     "codex-pr",
     "codex-review-service",
-    "codex-diagnose",
-    "codex-debug"
+    "codex-diagnose"
   ],
   "repositoryPolicies": {
     "codex-review-service": {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.18.18
+
+- Retire Codex Debug Safe as an independent Family product. Remove its development consumer, governance target and active-product admission; keep the five existing active consumers and their safety/runtime contracts unchanged. This is a governance-only Core release; the runtime digest must remain identical.
+
 ## 4.18.17
 
 - Reduce allocations and repeated generated-path classification in the canonical diff parser. Retain every binary endpoint, native binary marker and quoted/ambiguous path safety check introduced in 4.18.16.

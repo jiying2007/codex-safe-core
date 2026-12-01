@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const currentCore=require('../core-contract.json');
+const registry=require('../family-registry.json');
 const {computeCoreDigests}=require('./core-digests');
 
 function git(args,cwd){return execFileSync('git',args,{cwd,encoding:'utf8'}).trim();}
@@ -18,7 +19,7 @@ function verify(root=process.cwd(),expectedCoreSha='',expectedProduct='',{allowR
   const pinnedCore=JSON.parse(fs.readFileSync(path.join(pinnedRoot,'core-contract.json'),'utf8'));
   assert.equal(contract.productContractVersion,Number(pinnedCore.productContractVersion||1));
   assert.equal(contract.productContractVersion,Number(currentCore.productContractVersion||1));
-  assert.match(String(contract.productId||''),/^codex-(?:commit-safe|review-safe|review-service|diagnose|debug-safe|change-safe)$/);
+  assert.ok(Object.values(registry.consumers).some(spec=>spec.productId===contract.productId&&(spec.lifecycle||'active')==='active'),'unknown or retired active consumer productId');
   if(expectedProduct)assert.equal(contract.productId,expectedProduct);
   assert.equal(contract.productVersion,pkg.version);
   assert.equal(contract.safeCoreVersion,pinnedCore.coreVersion);
