@@ -104,7 +104,8 @@ test('production Family audits enumerate only frozen Snapshot consumers with Bas
   assert.equal(readLoops.length,2);
   assert.doesNotMatch(familyWorkflow,/\bmapfile\b|\breadarray\b/);
   assert.doesNotMatch(familyWorkflow,/Object\.keys\(require\('\.\/family-registry\.json'\)\.consumers\)/);
-  assert.doesNotMatch(familyWorkflow,/family\/codex-debug/);
+  assert.doesNotMatch(familyWorkflow,/family\/codex-(?:debug|diagnose)\//);
+  assert.match(familyWorkflow,/node scripts\/family-golden\.js --snapshot FAMILY_SNAPSHOT\.json family/);
 });
 
 function upgradeFixture(count=2){
