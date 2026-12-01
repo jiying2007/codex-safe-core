@@ -21,6 +21,7 @@ function manifestMatches(manifest,{core,consumers}){
   if(!manifest||Number(manifest.schemaVersion)!==Number(contract.familyManifestVersion))return false;
   if(manifest.core?.version!==core.version||manifest.core?.sha!==core.sha||manifest.core?.release?.tagSha!==core.release?.tagSha)return false;
   if(manifest.core?.runtimeDigest!==core.digests?.runtimeDigest||manifest.core?.governanceDigest!==core.digests?.governanceDigest)return false;
+  if(!manifest.consumers||typeof manifest.consumers!=='object'||Array.isArray(manifest.consumers)||Object.keys(manifest.consumers).length!==CONSUMERS.length||!CONSUMERS.every(name=>Object.hasOwn(manifest.consumers,name)))return false;
   for(const name of CONSUMERS){
     const current=consumers[name],recorded=manifest.consumers?.[name];
     if(!current||!recorded)return false;

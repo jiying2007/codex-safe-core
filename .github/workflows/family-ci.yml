@@ -89,7 +89,7 @@ jobs:
       - name: Verify consumers do not reimplement Core-owned primitives
         run: node scripts/verify-consumer-boundaries.js family
       - name: Replay Family golden corpus through every runtime-equivalent consumer Core
-        run: node scripts/family-golden.js family/codex-pr/src/codex-safe-core family/codex-commit/src/codex-safe-core family/codex-review/src/codex-safe-core family/codex-review-service/src/codex-safe-core family/codex-diagnose/src/codex-safe-core
+        run: node scripts/family-golden.js --snapshot FAMILY_SNAPSHOT.json family
       - name: Install Linux Extension Host dependencies for full audit
         if: env.FULL_MATRIX == 'true' && runner.os == 'Linux'
         shell: bash
