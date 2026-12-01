@@ -39,6 +39,10 @@
     {
       "name": "Codex PR Safe",
       "extensionId": "jiying2007.codex-pr-safe"
+    },
+    {
+      "name": "Codex Debug Safe",
+      "extensionId": "jiying2007.codex-debug-safe"
     }
   ]
 }

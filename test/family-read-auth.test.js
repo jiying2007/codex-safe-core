@@ -6,13 +6,14 @@ const {repositoryJson,inspectConsumer,downloadJson,releaseAssets}=require('../sc
 const {CORE_REPO,ALL_CONSUMERS}=require('../scripts/family-release-state');
 const commit='a'.repeat(40);
 function contents(value){const data=Buffer.from(JSON.stringify(value));return{type:'file',encoding:'base64',content:data.toString('base64'),size:data.length,sha:crypto.createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex')};}
-test('all seven public repository JSON reads use the existing job token without a private read secret',async()=>{
+test('all registered public repository JSON reads use the existing job token without a private read secret',async()=>{
   const original=global.fetch,oldToken=process.env.GITHUB_TOKEN,oldPrivate=process.env.CODEX_SAFE_FAMILY_READ_TOKEN,seen=[];
   process.env.GITHUB_TOKEN='synthetic-job-token';delete process.env.CODEX_SAFE_FAMILY_READ_TOKEN;
   global.fetch=async(url,options)=>{seen.push({url:String(url),options});return Response.json(contents({version:'fixture'}));};
   try{
     for(const repo of [CORE_REPO,...ALL_CONSUMERS])assert.deepEqual(await repositoryJson(repo,commit,'package.json'),{version:'fixture'});
-    assert.equal(seen.length,7);
+    assert.equal(seen.length,6);
+    assert.ok(!seen.some(item=>item.url.includes('/repos/jiying2007/codex-debug/')));
     for(const repo of [CORE_REPO,...ALL_CONSUMERS])assert.ok(seen.some(item=>item.url.includes(`/repos/jiying2007/${repo}/contents/package.json?ref=${commit}`)));
     assert.ok(seen.every(item=>item.options.headers.authorization==='Bearer synthetic-job-token'));
   }finally{

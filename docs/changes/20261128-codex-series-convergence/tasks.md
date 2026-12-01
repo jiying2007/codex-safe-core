@@ -1,10 +1,12 @@
 # Codex 全系列终态收敛｜SDD 实施计划
 
+> **2026-12-01 产品决策更新（现行）**：独立 Codex Debug Safe 全面退役，不再晋级、配置模型凭证或发行。下方有关 Debug 的历史基线、试验与已发生修复仅作可追溯记录；原 R10/R11、T05/T21–T24、V05/V12 的独立产品门禁取消，替换为现有 ADK 系统化调试／离线证据方法的复用与退役验证。其他产品验收条件不变，G4 改为退役与资产收敛；不将未跑的现场或模型评测计为通过。
+
 状态：IN PROGRESS。G0/G1 有已合并实现，G2 外部语料仅形成 development 快照，G3 模型竞争尚未执行，G4–G6 仍需真实现场与生产证据。任务号长期稳定；每条交付需要需求、代码/删除、测试和结果引用；已有实现先验证、禁止重复建设。详见 [需求](requirements.md)、[设计](design.md)、[验收](verification.md)。
 
 ## 执行顺序与依赖
 
-主链：G0 冻结与关键风险 → G1 公共/产品精简 → G2 审查质量 → G3 模型竞争 → G4 Debug 产品化 → G5 TUI/资产收敛 → G6 生产联合验收。非共享的 TUI/codex 只读基线、Debug 历史语料、Service 环境准备可提前并行；共享 Core API/策略/schema/锁文件、生产发布、同一数据库迁移必须串行。并行保持 2–4 个互不写相同资产的任务；各仓使用自身 Git/PR 与 CI，不新建编排系统。G0 先锁定用于后续比较的基线，不先删除参照。每个阶段按真实证据退出，不按日历、PR 数量或代码行数宣布完成。
+主链：G0 冻结与关键风险 → G1 公共/产品精简 → G2 审查质量 → G3 模型竞争 → G4 Debug 退役 → G5 TUI/资产收敛 → G6 生产联合验收。非共享的 TUI/codex 只读基线、Debug 历史语料、Service 环境准备可提前并行；共享 Core API/策略/schema/锁文件、生产发布、同一数据库迁移必须串行。并行保持 2–4 个互不写相同资产的任务；各仓使用自身 Git/PR 与 CI，不新建编排系统。G0 先锁定用于后续比较的基线，不先删除参照。每个阶段按真实证据退出，不按日历、PR 数量或代码行数宣布完成。
 
 ## G0 — 冻结基线、关键风险（P0）
 
@@ -20,7 +22,7 @@
   补充实证（2026-11-28）：[Diagnose #51](https://github.com/jiying2007/codex-diagnose/pull/51) 关闭响应读取预算/取消资源缺口：非法预算在网络前拒绝、声明长度及流式超限取消、移除无界 arrayBuffer fallback；head `5a1d17297956a205f9456cbbc17171832d9bb800` 的 CI `46135136676` 13 项检查成功；squash main `ca4e749d4ad4207cf3dbfc3d912c11a8ce3ad7b0`，main CI `46152654273` success。Release `46152653922` 的 publish job skipped。保留 exact-origin 白名单；DNS/代理连接约束及授权内网 smoke 未完成，T04 保持开放。
   2026-11-29：[Diagnose #52](https://github.com/jiying2007/codex-diagnose/pull/52) 分页完整性修复已合并，main `6f56b385d1d4cede3a50a029c7285b8653031874`；PR CI `46162977735` success，main `46163516592` success，v1.5.14 正式发行包含 #51/#52。通知响应 reader 的重复无界 fallback 尚未修复；仍需 DNS/代理实际边界、授权内网验证。
   2026-11-30：[Diagnose #55](https://github.com/jiying2007/codex-diagnose/pull/55) 修复通知响应 reader 的无界 `response.text()` fallback，复用 GitLab 已有 bounded stream reader；声明/流式超限取消，无法流式读取时 fail-closed。PR exact HEAD `bbbb3bd9eb53a9158ba69afdcc7d1bfd64b9e769` CI `46333517287` 全矩阵成功；merge main `efc67a48755e9976297b07b413f292c12685a772` CI `46333729776` success；immutable Diagnose v1.5.15 四资产 release 与独立 Integrity `46333939388` success。T04 仍需 DNS/proxy 连接边界及授权内网 smoke。
-- [ ] T05 | Debug | R10 | V05 | T01：复现 verification 状态与前后 workspace identity、测试自改源文件/环境/产物；有问题先修复或保守拒绝，覆盖恢复与回滚；不扩大 shell/历史执行权限。
+- **取消（独立产品退役）** T05 | Debug | R10 | V05 | T01：复现 verification 状态与前后 workspace identity、测试自改源文件/环境/产物；有问题先修复或保守拒绝，覆盖恢复与回滚；不扩大 shell/历史执行权限。
   已合并（2026-11-28）：[Debug #65](https://github.com/jiying2007/codex-debug/pull/65) 在临时 Git 仓复现可创建 symlink 的文本补丁与普通文件快照契约冲突；提前拒绝非普通文件模式，并添加普通可执行文件 apply/rollback 正控。首轮 head `185e9474ef85dbc86840553ee1d31c6e27e1c03d` CI `46152762723` 在 Windows 因 CRLF 字节断言失败；已固定夹具 Git 行尾配置，head `5cebc6648719c7a897a59b20920bdeb314fce6f3` CI `46152934034` success；squash main `83d689e5ce69cd42618d66f6d792d14f3dddcca6`，main CI `46154115122` 11/11 success。实际补丁模式及回滚正控已验收；真实工作区并发原子性和 Remote SSH 现场仍未验证，不宣称 Debug 晋级。
 - [ ] T06 | Service | R08 | V06 | T01：现有双实例配置、数据库、凭据、入口、健康及事件模拟核查；针对实际发现修复错位/重入/未知或资源泄漏，补独立实例和故障注入 fixture；不声称现场部署完成。
   已合并（2026-11-28）：[Service #178](https://github.com/jiying2007/codex-review-service/pull/178) 为多租户网关代理和 health probe 增加端到端总时限，响应中断/客户端断开主动释放 Worker 连接；保留原有请求上限、路由及鉴权。head `69e3d613a8b54eed5575c3e342e79b866a688af3` CI `46152896967` success；真实本地 HTTP 回归包含持续输出、截断与断开；squash main `4c186e67972251f0da219ee7652c8bd5a425f154`，main CI `46154123592` 21 success / 1 expected skipped。正式发布包含此修复见 T11/T31；未触碰内网部署或模型。
@@ -68,15 +70,15 @@
 
 退出 G3：独立对比证据达到 verification.md 的晋级规则。若候选未获收益，保留 baseline、记录失败结论；不把预算不足或未运行写作优化成功。
 
-## G4 — Debug 产品化
+## G4 — Debug 退役（原独立产品任务取消）
 
-- [ ] T21 | Debug/Core | R10/R14 | V05/V12 | T05/T11：更新到经资格确认的最新 Core runtime、重跑 CI 与实际 patch/rollback 负例；检查安全调用约束，不恢复旧 fallback。
+- **取消（独立产品退役）** T21 | Debug/Core | R10/R14 | V05/V12 | T05/T11：更新到经资格确认的最新 Core runtime、重跑 CI 与实际 patch/rollback 负例；检查安全调用约束，不恢复旧 fallback。
   进度：Debug #64 已合并 Core 4.18.15 精确绑定；当前 main `bb21da19a58f0f1ecabf49cba9af29ea35a13701` 的 CI run `46104118043` 全部 11 项成功。Product `0.1.18` 仍为 `development`；corpus 为 22 条历史候选、4 repo、7 failure kinds、3 insufficient-evidence variants、20 RCA groups，全部 `reviewed-retrospective`，没有 blind holdout，`promotionEligible=false`。Admission Policy 与 Governance Lock 均 `reviewed=false`；live ruleset `27347666` 有 strict CI Gate、删除/非快进保护、无 bypass，但 target 为 `~DEFAULT_BRANCH` 且 stale-review dismissal false，不满足 exact-main promotion lock。三次 2026-09-08 Model Evaluation 均未产生 live model request：两次在历史 exact reproduction 阶段分别失败于 `codex-change-scm-stream-limit-20260903` 和 `safe-core-change-product-contract-20260831`；第三次在 live stage 因缺少 `CODEX_DEBUG_CANARY_PROVIDER_API_KEY` / `OPENAI_API_KEY` fail-closed。成功模型评测=0；这两类失败都不是模型质量结果。详细阻塞跟踪于 [Debug #26](https://github.com/jiying2007/codex-debug/issues/26)。实际 patch/rollback 负例及 Remote SSH/现场 smoke 尚未提供。
   2026-11-30：#65 的 native patch mode/rollback 负例已通过
   #67 exact Core 4.18.17 main `0b5311696a1e11a56374a2f44b038edf55447d6a` CI `46219339100` success；0.1.18 remains development. TUI #458 Draft / real-host matrix remains NOT_RUN; Codex #24 server protection remains absent. Owner/admin action is not substituted by CI.
-- [ ] T22 | Debug | R11/R06 | V12 | T21：已有 22 历史转移只用于回归与资格复现；获取新增独立未泄漏样本（许可、准确坏/好版本、相同命令、独立 root-cause group、正控），涵盖 native、嵌入式 MCU/Linux/RTOS 中可安全复现类型和不足证据，必要时隔离 HIL。
-- [ ] T23 | Debug | R10/R11/R06 | V12 | T22/T17：在授权执行历史代码的隔离环境中复现 exact bad-fails/good-passes；实际模型根因竞争/因果验证/patch 可用性/拒绝指标，记录证据与费用；独立 model holdout 不以历史公开标签冒充盲测。
-- [ ] T24 | Debug | R11 | V12/V15 | T23：Linux/Remote SSH、符号解析/回滚/故障样例现场 smoke；按现有 Product Contract 和 promotion policy 决定 development→active；不因结构性门槛、fixture 或发布文档自动晋级。
+- **取消（独立产品退役）** T22 | Debug | R11/R06 | V12 | T21：已有 22 历史转移只用于回归与资格复现；获取新增独立未泄漏样本（许可、准确坏/好版本、相同命令、独立 root-cause group、正控），涵盖 native、嵌入式 MCU/Linux/RTOS 中可安全复现类型和不足证据，必要时隔离 HIL。
+- **取消（独立产品退役）** T23 | Debug | R10/R11/R06 | V12 | T22/T17：在授权执行历史代码的隔离环境中复现 exact bad-fails/good-passes；实际模型根因竞争/因果验证/patch 可用性/拒绝指标，记录证据与费用；独立 model holdout 不以历史公开标签冒充盲测。
+- **取消（独立产品退役）** T24 | Debug | R11 | V12/V15 | T23：Linux/Remote SSH、符号解析/回滚/故障样例现场 smoke；按现有 Product Contract 和 promotion policy 决定 development→active；不因结构性门槛、fixture 或发布文档自动晋级。
 
 退出 G4：真实根因、验证和受控修复通过，假 verified 负例零逃逸，真实工具环境及发布证据合格。缺模型/硬件/外部授权则维持 development 并记录缺口。
 
@@ -97,7 +99,7 @@
 - [ ] T31 | Service | R08 | V06/V15 | T06/T20：用实际获授权的两个 GitLab 信任域、多个仓库，执行命名 ingress、重启/断网/乱序/429/状态发布中断、独立预算及恢复；统一入口只读展示；保留真实实例结果（公开记录脱敏）。
   最新 Service v8.0.6（DB12/Config8，Core 4.18.17）已完成 T11 的真实 hosted qualification、immutable release 及 integrity。Family Snapshot V3 记录 OCI index `sha256:3ca2264bff7a93f68b621477d6e8d22cb1de00d3a014701be48ef878aa36aa73`，GHCR distribution ready。真实双 GitLab 主机、独立 credentials/webhooks、数据库备份迁移回滚及原子 final-ref fence 仍未完成。
   进度：Service 当前 product `8.0.4` / DB12 / Config8，绑定 Core 4.18.15。合并 main `32258bcbd8f1adff88321cbd9f036bdb28be1a79` 的 push CI run `46102380101` 已通过 GitLab CE 14.6.1/17.11.7/19.3.0 provider E2E、Ubuntu/Windows fault-injection、recovery、Linux/macOS/Windows × Node 22/24 migration portability、双架构 Docker smoke、CodeQL、dependency audit 与 Family Release Guard。v8.0.4 immutable release run `46102379849` 发布成功，OCI index digest `sha256:a8230d73a7ab146ac504e852486a2374ebbf7b56576b218d2828735634233a6e`；独立 Release Integrity run `46103397500` 验证所有资产成功。后续 Service #177 将 CodeQL 三组件统一到 v4.39.5，合并 main `0ac13fb7103d3081502c89115cdd0d69ef54c5a4`；新 main CI `46123107314` 再次完整通过三版本 GitLab CE E2E、双平台 fault injection、跨 OS/Node migration portability、recovery、Docker、CodeQL 与 CI Gate。上述关闭 hosted matrix/fault-injection/migration CI 缺口，但两个真实 GitLab trust domains、真实 credentials/webhooks、管理主机的 SQLite 备份/迁移/回滚现场仍未验证。独立最终-ref 原子 fence 仍未实现或证实，跟踪于 Service #114；在该保证缺失前必须保持 `mergeAuthorized=false`、`refTransactionBound=false`，bot 不得 Required 或拥有 Merge/Approve 权限。
-- [ ] T32 | Safe 族 | R01–R11/R14/R16 | V03/V08/V09/V12/V15 | T20/T24/T31：本地 staged→Review→Commit→用户实际提交→Change→MR/CI→Service→Diagnose/Debug 的适用真实工作流验证；覆盖 Windows/Linux/Remote SSH、固件 BIN、源码及嵌入式故障。按产品现有发布渠道核对真实产物、签名和 installed smoke，现场不可用不报通过。
+- [ ] T32 | Safe 族 | R01–R11/R14/R16 | V03/V08/V09/V12/V15 | T20/T31/Debug退役验收：本地 staged→Review→Commit→用户实际提交→Change→MR/CI→Service→Diagnose；交互调试走原生 Codex/ADK 的适用真实工作流验证；覆盖 Windows/Linux/Remote SSH、固件 BIN、源码及嵌入式故障。按产品现有发布渠道核对真实产物、签名和 installed smoke，现场不可用不报通过。
   注：G6 仍须真实安装/现场联合执行；Family Manifest 的发布资产资格不替代此验收。
 - [ ] T33 | TUI/codex | R12/R13/R16 | V13/V14/V15 | T27/T29：在真实跨主机、业务事项多仓联调中验证会话定位、原生续接、资产升级/回滚、飞书控制与实际证据回写；只在真实授权范围内执行。
 - [ ] T34 | 全系列 | R01–R16 | V01–V16 | T31–T33/T30：独立只读收敛审查，按需求逐条验收，记录 exact main/产物/CI/模型/现场证据、剩余风险/未验证；无不明/失败的必选项才声明全系列完成，非必选项明确由责任人接受。结束后提交完成/归档记录，停止重复巡检和计划重写。
@@ -105,3 +107,10 @@
 ## 任务记录与阻塞
 
 每个实现 PR 简明记录：T/R/V ID、基线/候选 SHA、实际修改或删除、执行命令/用例、原始证据链接、通过/失败/跳过/未知、外部授权、回退方法、未验证范围。若复核证实既有功能已满足，链接 exact 证据即可，不重做。如果工作涉及现场主机、真实计费、发布权限、企业 API 或设备，由真实授权与可达性决定，不能伪造、绕过或长期轮询。阶段门槛不能用 checkbox 数量替代。用户请求明确批准计划之外的高风险动作前，禁止执行。
+
+
+### G4 退役退出条件（现行）
+- [ ] 核验 Core 注册、治理、活跃产品校验、发版和 CI 只包含 Core + 五个正式产品；确认 runtimeDigest 不变。
+- [ ] 将仍有收益的确定性符号身份及故障复现约束吸收到已有 ADK Skill，保留独立正反例与历史来源；不创建第二个调试引擎。
+- [ ] 停止独立 Debug 运行、打包、模型评测、晋级和发行入口；历史 Git 数据保留为只读档案，不进入 Family 任务。
+- [ ] 核验无运行中的 Debug 模型/发布任务、无正式产品依赖；实际归档后再关闭该退出项。用户现场调试、TUI 与 Service 实机资格保持单独验收。

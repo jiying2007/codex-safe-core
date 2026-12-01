@@ -290,7 +290,7 @@ async function main() {
   const owner = registry.owner;
   const results = [], plans = [];
 
-  // Phase 1 has no writes. Validate *all seven* exact-main CI sources and
+  // Phase 1 has no writes. Validate all registered exact-main CI sources and
   // native policy projections before changing any repository. A missing rule
   // or an unacknowledged Service review change cannot cause partial updates.
   for (const repoName of contract.repositories) {

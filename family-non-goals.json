@@ -1,7 +1,14 @@
 {
   "schemaVersion": 2,
   "core": {
-    "forbiddenRuntimeDomains": ["gitlab", "scm-provider", "notification", "sqlite", "database", "pipeline-api"],
+    "forbiddenRuntimeDomains": [
+      "gitlab",
+      "scm-provider",
+      "notification",
+      "sqlite",
+      "database",
+      "pipeline-api"
+    ],
     "forbidRuntimeDependencies": true,
     "forbidBranchTrackingSubmodule": true,
     "forbidRepositoryDefinedAnalyzerCommands": true,
@@ -11,7 +18,12 @@
   },
   "family": {
     "canonicalPolicyFile": ".codex-safe.json",
-    "forbiddenLegacyPolicyFiles": [".codex-review.json", ".codex-commit.json", ".codex-pr.json", ".codex-change-safe.json"],
+    "forbiddenLegacyPolicyFiles": [
+      ".codex-review.json",
+      ".codex-commit.json",
+      ".codex-pr.json",
+      ".codex-change-safe.json"
+    ],
     "forbidCompatibilityProxy": true,
     "forbidUnpinnedActions": true,
     "forbidModelAutoCommitPushMerge": true,
@@ -21,9 +33,16 @@
     "singleFamilyManifest": true
   },
   "reviewService": {
-    "productionPlatforms": ["linux"],
+    "productionPlatforms": [
+      "linux"
+    ],
     "runnerTransport": "unix-domain-socket",
-    "forbiddenCompatibilitySurfaces": ["named-pipe-runner", "legacy-policy", "branch-following-core", "shell-defined-analyzer-command"],
+    "forbiddenCompatibilitySurfaces": [
+      "named-pipe-runner",
+      "legacy-policy",
+      "branch-following-core",
+      "shell-defined-analyzer-command"
+    ],
     "multiTenantIsolation": false
   },
   "diagnose": {
@@ -32,14 +51,5 @@
     "modelMayCreateMergeRequest": false,
     "modelMayExecuteFailureLogInstructions": false,
     "pipelineLogsAreUntrustedEvidence": true
-  },
-  "debug": {
-    "modelMayExecuteCommands": false,
-    "modelMayAuthorizePatchApplication": false,
-    "modelMayCommitPushMerge": false,
-    "modelMayPromoteOwnHypothesisToConfirmed": false,
-    "failureEvidenceIsUntrusted": true,
-    "patchApplicationRequiresExplicitUserAuthority": true,
-    "verificationRequiresObservedExecutionEvidence": true
   }
 }
