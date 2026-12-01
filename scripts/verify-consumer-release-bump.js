@@ -33,7 +33,7 @@ function verify({baseRef=process.env.GITHUB_BASE_REF,root=process.cwd()}={}){
   if(!isNextRelease(before,after))throw new Error(`Core gitlink changed, so product version must advance by one valid SemVer release: ${before} -> ${after}`);
   const product=readJson(path.join(root,'product-contract.json'));
   if(product.productVersion!==after)throw new Error(`product-contract productVersion ${product.productVersion} != package ${after}`);
-  for(const alias of ['serviceVersion','diagnoseVersion'])if(alias in product&&product[alias]!==after)throw new Error(`${alias} ${product[alias]} != package ${after}`);
+  for(const alias of ['serviceVersion'])if(alias in product&&product[alias]!==after)throw new Error(`${alias} ${product[alias]} != package ${after}`);
   const changelogPath=path.join(root,'CHANGELOG.md');
   if(fs.existsSync(changelogPath)){
     const changelog=fs.readFileSync(changelogPath,'utf8');

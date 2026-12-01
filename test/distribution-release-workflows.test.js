@@ -15,7 +15,7 @@ test('VSIX products use immutable GitHub Release as the required current-stage d
     assert.equal(registry.consumers[repo].distribution.receiptPrefix,undefined);
   }
   assert.equal(registry.consumers['codex-review-service'].distribution.channel,'ghcr');
-  assert.equal(registry.consumers['codex-diagnose'].distribution.channel,'github-release');
+  assert.equal(Object.hasOwn(registry.consumers,'codex-diagnose'),false);
 });
 
 test('Marketplace Distribution Receipt machinery remains canonical for optional manual publication',()=>{

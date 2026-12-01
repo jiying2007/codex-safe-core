@@ -130,14 +130,16 @@ test('Core release reader rejects injected credentials with CRLF and refuses dea
 });
 
 
-test('retired Debug is absent from Family enumeration and cannot qualify as an active product',()=>{
+test('retired Debug and Diagnose are absent from Family enumeration and cannot qualify as active products',()=>{
   const {CONSUMERS,ALL_CONSUMERS,DEVELOPMENT_CONSUMERS}=require('../scripts/family-release-state');
-  const expected=['codex-pr','codex-commit','codex-review','codex-review-service','codex-diagnose'];
+  const expected=['codex-pr','codex-commit','codex-review','codex-review-service'];
   assert.deepEqual(new Set(CONSUMERS),new Set(expected));
   assert.deepEqual(new Set(ALL_CONSUMERS),new Set(expected));
   assert.deepEqual(DEVELOPMENT_CONSUMERS,[]);
-  assert.equal(Object.hasOwn(registry.consumers,'codex-debug'),false);
-  const {dir,pin}=productFixture('codex-debug-safe');
-  try{assert.throws(()=>verifyProductContract(dir,pin,'codex-debug-safe'),/retired active consumer/);}
-  finally{fs.rmSync(dir,{recursive:true,force:true});}
+  for(const [repo,product] of [['codex-debug','codex-debug-safe'],['codex-diagnose','codex-diagnose']]){
+    assert.equal(Object.hasOwn(registry.consumers,repo),false);
+    const {dir,pin}=productFixture(product);
+    try{assert.throws(()=>verifyProductContract(dir,pin,product),/retired active consumer/);}
+    finally{fs.rmSync(dir,{recursive:true,force:true});}
+  }
 });

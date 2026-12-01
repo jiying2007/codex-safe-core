@@ -41,7 +41,7 @@ function esc(value){return String(value).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 function replaceAll(text,from,to){return from&&from!==to?String(text).split(from).join(to):String(text);}
 function bumpPatch(version){const match=/^(\d+)\.(\d+)\.(\d+)$/.exec(String(version||''));if(!match)throw new Error(`product version must be MAJOR.MINOR.PATCH: ${version}`);return `${match[1]}.${match[2]}.${Number(match[3])+1}`;}
 function shouldSkipRuntimeEquivalentRepin({coreChanged,runtimeChanged,exactPin=false}={}){return Boolean(coreChanged&&!runtimeChanged&&!exactPin);}
-function syncProductVersionAliases(value,newProductVersion){for(const key of ['serviceVersion','diagnoseVersion'])if(key in value)value[key]=newProductVersion;return value;}
+function syncProductVersionAliases(value,newProductVersion){for(const key of ['serviceVersion'])if(key in value)value[key]=newProductVersion;return value;}
 function syncVerifierText(text,{sha,version,runtimeDigest=''}){
   let out=String(text);
   out=out.replace(/const EXPECTED_CORE_COMMIT\s*=\s*['"][0-9a-f]{40}['"];?/i,`const EXPECTED_CORE_COMMIT = '${sha}';`).replace(/const expectedCore\s*=\s*['"][0-9a-f]{40}['"];?/i,`const expectedCore='${sha}';`).replace(/const core\s*=\s*['"][0-9a-f]{40}['"];?/i,`const core='${sha}';`).replace(/(assert\.(?:strictEqual|equal)\(expectedCore\s*,\s*['"])[0-9a-f]{40}(['"]\s*\))/,`$1${sha}$2`).replace(/(distribution-receipt\\\.yml@)[0-9a-f]{40}/g,`$1${sha}`);

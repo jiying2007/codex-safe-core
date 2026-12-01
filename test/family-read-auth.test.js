@@ -12,8 +12,8 @@ test('all registered public repository JSON reads use the existing job token wit
   global.fetch=async(url,options)=>{seen.push({url:String(url),options});return Response.json(contents({version:'fixture'}));};
   try{
     for(const repo of [CORE_REPO,...ALL_CONSUMERS])assert.deepEqual(await repositoryJson(repo,commit,'package.json'),{version:'fixture'});
-    assert.equal(seen.length,6);
-    assert.ok(!seen.some(item=>item.url.includes('/repos/jiying2007/codex-debug/')));
+    assert.equal(seen.length,5);
+    assert.ok(!seen.some(item=>/\/repos\/jiying2007\/codex-(?:debug|diagnose)\//.test(item.url)));
     for(const repo of [CORE_REPO,...ALL_CONSUMERS])assert.ok(seen.some(item=>item.url.includes(`/repos/jiying2007/${repo}/contents/package.json?ref=${commit}`)));
     assert.ok(seen.every(item=>item.options.headers.authorization==='Bearer synthetic-job-token'));
   }finally{
