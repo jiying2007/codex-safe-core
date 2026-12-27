@@ -145,44 +145,9 @@ jobs:
           CORE_VERSION: ${{ inputs.core_version }}
           FAMILY_UPGRADE_MERGE_AUTHORIZED: ${{ inputs.merge_validated == true && 'true' || 'false' }}
         run: node scripts/family-upgrade-pr.js merge
-      - name: Wait for exact immutable consumer releases and required distribution
+      - name: Record the manual release handoff
         if: inputs.merge_validated == true
-        env:
-          GITHUB_TOKEN: ${{ secrets.FAMILY_BOT_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -t repos < <(node -e "for(const r of require('./scripts/family-release-state').CONSUMERS) console.log(r)")
-          for attempt in {1..60}; do
-            state_json=''
-            if ! state_json="$(node scripts/family-release-state.js 2>family-release-state.err)"; then
-              cat family-release-state.err >&2
-              if grep -Eq '(^|[^0-9])(429|5[0-9]{2})([^0-9]|$)|ECONNRESET|ETIMEDOUT|fetch failed' family-release-state.err; then
-                echo "transient Family release-state query failure on attempt $attempt; retrying" >&2
-                sleep 15
-                continue
-              fi
-              exit 1
-            fi
-            all_ready=true
-            for repo in "${repos[@]}"; do
-              read -r ready reason < <(
-                printf '%s' "$state_json" | node -e "let s='';const repo=process.argv[1];process.stdin.on('data',c=>s+=c);process.stdin.on('end',()=>{const value=JSON.parse(s).consumers[repo];process.stdout.write(String(value?.ready===true)+' '+String(value?.reason||'')+'\n');});" "$repo"
-              )
-              echo "$repo ready=$ready reason=$reason"
-              [[ "$ready" == true ]] || all_ready=false
-            done
-            [[ "$all_ready" == true ]] && exit 0
-            sleep 15
-          done
-          echo 'Family consumers did not reach exact release + distribution + runtime readiness.' >&2
-          exit 1
-      - name: Trigger release-aware Family freshness
-        if: inputs.merge_validated == true
-        env:
-          GH_TOKEN: ${{ secrets.FAMILY_BOT_TOKEN }}
-        shell: bash
-        run: gh workflow run "Family Freshness" --repo "$GITHUB_REPOSITORY" --ref main
+        run: echo 'Consumer PRs are merged. Run Release manually in each changed consumer repository, then run Family Freshness to verify distribution.' >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve observed transaction state after success or failure
         if: ${{ always() && steps.prepare.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

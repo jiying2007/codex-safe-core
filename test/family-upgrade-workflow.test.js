@@ -45,22 +45,13 @@ test('Family Upgrade uses ephemeral bot authentication for Git and repin without
   assert.match(workflow,/persist-credentials: false/);
 });
 
-test('Family Upgrade polls Family release state once per attempt and retries only transient query failures',()=>{
-  const releaseStateCalls=workflow.match(/node scripts\/family-release-state\.js/g)||[];
-  assert.equal(releaseStateCalls.length,1);
-  assert.doesNotMatch(workflow,/family-release-state\.js --repo/);
-  assert.match(workflow,/for attempt in \{1\.\.60\}/);
-  assert.match(workflow,/429\|5\[0-9\]\{2\}/);
-  assert.match(workflow,/ECONNRESET\|ETIMEDOUT\|fetch failed/);
-  assert.match(workflow,/transient Family release-state query failure/);
-  assert.match(workflow,/Family consumers did not reach exact release \+ distribution \+ runtime readiness/);
+test('Family Upgrade hands publication back to the maintainer after validated merges',()=>{
+  assert.match(workflow,/node scripts\/family-upgrade-pr\.js merge[\s\S]*Record the manual release handoff/);
+  assert.match(workflow,/Run Release manually in each changed consumer repository/);
+  assert.doesNotMatch(workflow,/node scripts\/family-release-state\.js|gh workflow run "Family Freshness"/);
 });
 
-test('Family Upgrade enumerates only active consumers in every transaction phase',()=>{const activeEnumerations=workflow.match(/require\('\.\/scripts\/family-release-state'\)\.CONSUMERS/g)||[];assert.equal(activeEnumerations.length,2);assert.doesNotMatch(workflow,/Object\.keys\(require\('\.\/family-registry\.json'\)\.consumers\)/);});
-
-test('Family Upgrade newline-terminates readiness parser output for Bash read under set -e',()=>{
-  assert.match(workflow,/process\.stdout\.write\([^\n]+\+'\\n'\)/);
-});
+test('Family Upgrade enumerates only active consumers',()=>{const activeEnumerations=workflow.match(/require\('\.\/scripts\/family-release-state'\)\.CONSUMERS/g)||[];assert.equal(activeEnumerations.length,1);assert.doesNotMatch(workflow,/Object\.keys\(require\('\.\/family-registry\.json'\)\.consumers\)/);});
 
 test('canonical Core accepts an immutable ancestor release only when current main is runtime-equivalent',()=>{
   const result=canonicalCoreReleaseCompatibility(release(),digests(),headRuntime(),{headSha,isAncestor:true});
@@ -156,7 +147,7 @@ test('validated state alone never authorizes a merge and automatic dispatch defa
   assert.throws(()=>mergeUpgrade({...validated,mergeAuthorized:true},f.expected,f.client),/explicit merge authorization/);
   assert.equal(f.calls.length,0);
   assert.match(workflow,/merge_validated:[\s\S]*?default: false/);
-  assert.equal((workflow.match(/if: inputs\.merge_validated == true/g)||[]).length,3);
+  assert.equal((workflow.match(/if: inputs\.merge_validated == true/g)||[]).length,2);
   assert.match(workflow,/FAMILY_UPGRADE_MERGE_AUTHORIZED:/);
 });
 test('solo maintainer can validate and explicitly merge a clean PR without inventing a second reviewer',()=>{

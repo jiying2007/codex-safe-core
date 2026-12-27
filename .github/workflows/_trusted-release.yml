@@ -50,7 +50,7 @@ jobs:
             for(let page=1;page<=3;page++){
               const list=await get(workflow,page);
               const found=list.find(item=>item.head_sha===sha&&item.head_branch==='main'&&
-                (workflow==='ci.yml'?item.event==='push':['push','workflow_dispatch'].includes(item.event)));
+                (workflow==='ci.yml'?item.event==='push':item.event==='workflow_dispatch'));
               if(found)return found;
               if(list.length<100)break;
             }

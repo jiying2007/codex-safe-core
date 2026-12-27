@@ -13,6 +13,8 @@ const performanceTrend=fs.readFileSync(path.join(root,'.github','workflows','per
 
 test('validation workflow is read-only and covers both LTS runtimes plus reproducibility',()=>{
   assert.match(release,/name: Release Validation/);
+  assert.match(release,/\n  workflow_dispatch:/);
+  assert.doesNotMatch(release,/\n  push:/);
   assert.match(release,/permissions:\r?\n  contents: read/);
   assert.match(release,/node: \['22\.22\.2', '24\.19\.0'\]/);
   assert.match(release,/npm run ci/);
