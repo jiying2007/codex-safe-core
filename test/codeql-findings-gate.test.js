@@ -67,9 +67,9 @@ test('on-disk analyzer output is required and every report contributes to the ve
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'codeql-gate-'));
   try{
     assert.throws(()=>inspectDirectory(dir));
-    fs.writeFileSync(path.join(dir,'javascript.sarif'),JSON.stringify(report('5.0')));
+    fs.writeFileSync(path.join(dir,'javascript.sarif'),JSON.stringify(report('5.0')),{mode:0o600});
     assert.equal(inspectDirectory(dir).ok,true);
-    fs.writeFileSync(path.join(dir,'other.sarif'),JSON.stringify(report('9.5')));
+    fs.writeFileSync(path.join(dir,'other.sarif'),JSON.stringify(report('9.5')),{mode:0o600});
     assert.equal(inspectDirectory(dir).ok,false);
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });

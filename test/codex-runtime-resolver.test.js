@@ -19,7 +19,7 @@ function tempHome() { return fs.mkdtempSync(path.join(os.tmpdir(), 'codex-safe-r
 function writeCodexConfig(home, text) {
   const dir = path.join(home, '.codex');
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'config.toml'), text);
+  fs.writeFileSync(path.join(dir, 'config.toml'), text, { mode: 0o600 });
 }
 
 test('private IP classification covers enterprise LAN ranges without treating public IPs as private', () => {
