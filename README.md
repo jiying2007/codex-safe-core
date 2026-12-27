@@ -87,6 +87,8 @@ Structural Review Evidence may be cached. Persisted model judgment cannot be reu
 
 ## Family evidence and release flow
 
+See [个人维护的 CI 与发布](docs/SOLO_CI_RELEASE.zh-CN.md) for the daily CI and manual release entry points.
+
 Family Registry v1 defines the active topology. Family Snapshot v3 freezes:
 
 - the newest exact immutable Core Release and both Core digests;

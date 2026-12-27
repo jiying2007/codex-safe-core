@@ -96,7 +96,7 @@ test('failed atomic repin leaves the existing file intact and removes its tempor
   }finally{fs.renameSync=rename;fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('two-phase coordinated upgrade validates all runtime-changing PRs before merge and then waits for durable release evidence', () => {
+test('two-phase coordinated upgrade validates all runtime-changing PRs before handing releases to the maintainer', () => {
   const workflow=fs.readFileSync(path.join(root,'.github','workflows','family-upgrade.yml'),'utf8');
   assert.match(workflow,/Phase 1 - prepare every runtime-changing consumer PR/i);
   assert.match(workflow,/validate all prepared PRs before any merge/i);
@@ -107,14 +107,9 @@ test('two-phase coordinated upgrade validates all runtime-changing PRs before me
   assert.match(workflow,/runtime-equivalent; no product repin\/release required/i);
   assert.match(workflow,/existing upgrade PR #\$pr is already materialized; resuming transaction/i);
   assert.match(workflow,/FAMILY_UPGRADE_STATE\.json/);
-  const releaseStateCalls=workflow.match(/node scripts\/family-release-state\.js/g)||[];
-  assert.equal(releaseStateCalls.length,1);
-  assert.doesNotMatch(workflow,/family-release-state\.js --repo/);
-  assert.match(workflow,/for attempt in \{1\.\.60\}/);
-  assert.match(workflow,/transient Family release-state query failure/i);
-  assert.match(workflow,/exact immutable consumer releases and required distribution/i);
-  assert.match(workflow,/release \+ distribution \+ runtime readiness/i);
-  assert.match(workflow,/gh workflow run "Family Freshness"/);
+  assert.match(workflow,/Record the manual release handoff/);
+  assert.match(workflow,/then run Family Freshness to verify distribution/);
+  assert.doesNotMatch(workflow,/node scripts\/family-release-state\.js|gh workflow run "Family Freshness"/);
   assert.doesNotMatch(workflow,/gh workflow run "Family Compatibility"/);
 });
 
