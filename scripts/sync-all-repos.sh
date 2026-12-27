@@ -5,7 +5,6 @@ set -euo pipefail
 ROOT_DIR="$(pwd)"
 DRY_RUN=false
 INCLUDE_DIRTY=false
-INCLUDE_RETIRED=false
 FETCH_ONLY=false
 CLONE_URL=
 CLONE_DIR=
@@ -33,7 +32,6 @@ GitHub 主仓库和子模块统一通过 git@github.com 使用 SSH。
   --dry-run         仅显示将执行的操作，不实际执行
   --fetch-only      只获取远端引用，不拉取当前分支
   --include-dirty   同步包含未提交改动的仓库（仍只允许 fast-forward）
-  --include-retired 同时同步退役的 codex-debug 和 codex-diagnose
   -h, --help        显示本帮助
 
 示例:
@@ -77,15 +75,10 @@ while (($#)); do
     --scan-only) SCAN_ONLY=true; shift ;;
     --fetch-only) FETCH_ONLY=true; shift ;;
     --include-dirty) INCLUDE_DIRTY=true; shift ;;
-    --include-retired) INCLUDE_RETIRED=true; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "未知选项: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
-
-if "$INCLUDE_RETIRED"; then
-  REPOSITORIES+=(codex-debug codex-diagnose)
-fi
 
 if [[ -n "$CLONE_URL" ]]; then
   CLONE_URL="$(git ls-remote --get-url -- "$CLONE_URL")"

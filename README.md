@@ -103,7 +103,7 @@ Routine Family Compatibility trusts immutable Consumer CI Receipts and runs one 
 
 Runtime-changing Core upgrades use a two-phase transaction: prepare all required consumer PRs and wait for every CI gate before any merge; then freeze PR heads and merge only that validated set. Runtime-equivalent consumers are recorded as skipped. Release, required distribution and CI-receipt evidence must converge before Family Freshness can complete.
 
-For a local checkout of the active Family, preview synchronization with `bash scripts/sync-all-repos.sh --root /path/to/family --dry-run`. Use `--include-retired` when the same workspace also needs the historical Debug and Diagnose repositories.
+For a local checkout of the active Family, preview synchronization with `bash scripts/sync-all-repos.sh --root /path/to/family --dry-run`.
 
 ## Family SCM UI
 
