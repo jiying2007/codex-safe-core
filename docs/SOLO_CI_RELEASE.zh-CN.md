@@ -13,7 +13,7 @@
 
 Family Upgrade 汇报已合并的消费者。维护者在受影响的仓库执行正式发布，再运行 Family Freshness 检查确切版本和分发状态。Marketplace 是独立的手动入口，上传已验证的 GitHub Release VSIX。
 
-消费者通过只读 `CODEX_SAFE_FAMILY_READ_TOKEN` 检出产品契约指定的不可变 Core SHA。GitHub Release 继续验证确切源码、校验和和签名，Review Service 进一步绑定双架构 GHCR digest 和各架构 SBOM。低频性能趋势、真实 GitLab 实例和故障注入可从各自工作流按需运行。
+消费者使用 Actions 内置令牌读取公开的 Core，并核对产品契约和 gitlink 指定的不可变发布 SHA。常规 CI 与发布无需单独配置 Core 读取 Secret。GitHub Release 继续验证确切源码、校验和和签名，Review Service 进一步绑定双架构 GHCR digest 和各架构 SBOM。低频性能趋势、真实 GitLab 实例和故障注入可从各自工作流按需运行。
 
 ## 本地候选制品
 
